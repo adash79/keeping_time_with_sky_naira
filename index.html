@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeping Time with the Skies — Practice for Naira</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Karla:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#131A3A;
+  --night-2:#1C2452;
+  --paper:#F5EDDC;
+  --paper-2:#EFE3CB;
+  --maroon:#7E2233;
+  --marigold:#E39B1F;
+  --silver:#C4CFE6;
+  --green:#2F6B4F;
+  --red:#A8352C;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Karla",system-ui,sans-serif;
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.55), transparent),
+    radial-gradient(1.5px 1.5px at 78% 9%, rgba(255,255,255,.45), transparent),
+    radial-gradient(1.5px 1.5px at 42% 32%, rgba(255,255,255,.35), transparent),
+    radial-gradient(1.5px 1.5px at 88% 46%, rgba(255,255,255,.40), transparent),
+    radial-gradient(1.5px 1.5px at 22% 62%, rgba(255,255,255,.30), transparent),
+    radial-gradient(1.5px 1.5px at 62% 78%, rgba(255,255,255,.40), transparent),
+    radial-gradient(1.5px 1.5px at 8% 88%, rgba(255,255,255,.30), transparent),
+    linear-gradient(180deg,#0F1531 0%, var(--night) 45%, #1B2350 100%);
+  background-attachment:fixed;
+  color:var(--paper);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 64px}
+
+/* ---------- header ---------- */
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.dial{flex:0 0 auto;width:58px;height:58px;position:relative}
+.dial svg{display:block}
+.dial-ring{position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(196,207,230,.28)}
+.h-txt{min-width:0}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--marigold);margin:0 0 3px}
+h1{font-family:"Fraunces",serif;font-weight:600;font-size:20px;line-height:1.15;margin:0;color:var(--paper)}
+.h-sub{font-size:12.5px;color:var(--silver);margin:3px 0 0}
+
+/* ---------- panels ---------- */
+.card{background:var(--paper);color:#20263F;border-radius:var(--r);padding:20px;box-shadow:0 14px 34px rgba(0,0,0,.34)}
+.hero{border-radius:var(--r);overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.34)}
+.hero-top{background:var(--maroon);color:var(--paper);padding:18px 20px}
+.hero-top h2{font-family:"Fraunces",serif;font-weight:600;font-size:23px;margin:0;line-height:1.2}
+.hero-top p{margin:8px 0 0;font-size:14px;color:#F0D9C8}
+.hero-body{background:var(--paper);color:#20263F;padding:18px 20px 20px}
+
+.mode{display:block;width:100%;text-align:left;background:var(--paper-2);border:1px solid rgba(126,34,51,.18);
+  border-radius:12px;padding:14px 15px;margin-bottom:11px;cursor:pointer;font-family:inherit;color:inherit;
+  transition:transform .12s ease, box-shadow .12s ease}
+.mode:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.16)}
+.mode:focus-visible,button:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.mode .m-title{font-family:"Fraunces",serif;font-size:17px;font-weight:600;margin:0 0 3px;color:var(--maroon)}
+.mode .m-desc{font-size:13px;margin:0;color:#494F66;line-height:1.45}
+.mode .m-count{font-family:"IBM Plex Mono",monospace;font-size:11px;color:#7B8199;display:block;margin-top:6px}
+
+/* ---------- question ---------- */
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;cursor:pointer;padding:0;
+  margin-bottom:11px;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.09em;
+  text-transform:uppercase;color:#7B8199}
+.back:hover{color:var(--maroon)}
+.back .arrow{font-size:15px;line-height:1;transform:translateY(-1px)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.tag{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  background:rgba(126,34,51,.10);color:var(--maroon);padding:4px 8px;border-radius:20px}
+.tag.case{background:rgba(227,155,31,.22);color:#8A5A05}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:#7B8199}
+.scene{background:#FBF5E8;border-left:3px solid var(--marigold);padding:11px 13px;border-radius:0 10px 10px 0;
+  font-size:14px;line-height:1.55;margin-bottom:13px;color:#3B4058}
+.scene b{color:#8A5A05}
+.stepup{background:var(--night);color:var(--paper);border-radius:11px;padding:11px 13px;font-size:13.5px;line-height:1.5;margin-bottom:13px}
+.stepup em{color:var(--marigold);font-style:normal;font-weight:700}
+.qtext{font-family:"Fraunces",serif;font-size:18.5px;line-height:1.4;font-weight:600;margin:0 0 15px;color:#20263F}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid #DDD3BE;
+  border-radius:11px;padding:12px 13px;font-family:inherit;font-size:15px;line-height:1.4;color:#20263F;cursor:pointer;
+  transition:border-color .12s ease, background .12s ease}
+.opt:hover:not(:disabled){border-color:var(--maroon);background:#FFFCF5}
+.opt:disabled{cursor:default}
+.opt .k{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:#7B8199;flex:0 0 auto;padding-top:2px}
+.opt.right{border-color:var(--green);background:#EAF5EE}
+.opt.right .k{color:var(--green)}
+.opt.wrong{border-color:var(--red);background:#FBEDEB}
+.opt.wrong .k{color:var(--red)}
+
+.answerbox{width:100%;font-family:inherit;font-size:15px;line-height:1.5;padding:12px;border:1.5px solid #DDD3BE;
+  border-radius:11px;min-height:96px;resize:vertical;background:#fff;color:#20263F}
+.answerbox:focus{outline:none;border-color:var(--maroon)}
+
+.fb{margin-top:15px;border-radius:11px;padding:13px 14px;font-size:14.5px;line-height:1.55}
+.fb.good{background:#EAF5EE;border:1px solid #BEDCC9;color:#22503C}
+.fb.bad{background:#FBEDEB;border:1px solid #EBC7C2;color:#7A2B23}
+.fb .fb-head{font-family:"Fraunces",serif;font-weight:600;font-size:16px;margin:0 0 5px}
+.fb p{margin:0}
+.model{margin-top:14px;background:#FBF5E8;border:1px solid #E4D7BC;border-radius:11px;padding:14px}
+.model h4{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--maroon);margin:0 0 8px}
+.model .body{font-size:14.5px;line-height:1.62;color:#2E3450}
+.model .body b{color:var(--maroon)}
+.model .body ul{margin:8px 0 0;padding-left:19px}
+.model .body li{margin-bottom:5px}
+
+.row{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}
+.btn{font-family:inherit;font-size:14.5px;font-weight:700;border:none;border-radius:11px;padding:12px 18px;cursor:pointer;
+  transition:transform .12s ease, opacity .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--maroon);color:var(--paper)}
+.btn.ghost{background:transparent;color:var(--maroon);border:1.5px solid rgba(126,34,51,.35)}
+.btn.ok{background:var(--green);color:#fff}
+.btn.no{background:#fff;color:var(--red);border:1.5px solid #E0B3AD}
+.btn.wide{flex:1;min-width:135px;text-align:center}
+
+.bar{height:5px;background:rgba(196,207,230,.20);border-radius:4px;overflow:hidden;margin-top:16px}
+.bar i{display:block;height:100%;background:var(--marigold);width:0;transition:width .35s ease}
+.foot{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;font-size:11px;
+  color:var(--silver);margin-top:8px}
+.exit{background:none;border:none;color:var(--silver);font-family:"IBM Plex Mono",monospace;font-size:11px;
+  cursor:pointer;text-decoration:underline;padding:0}
+
+/* ---------- results ---------- */
+.score{font-family:"Fraunces",serif;font-size:46px;font-weight:700;color:var(--maroon);line-height:1;margin:0}
+.score span{font-size:19px;color:#7B8199}
+.topics{margin-top:16px;border-top:1px solid #E0D5BE}
+.trow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #E8DFCB;font-size:14px}
+.trow em{font-style:normal;color:#494F66}
+.trow b{font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.trow b.hi{color:var(--green)} .trow b.lo{color:var(--red)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:420px){ .qtext{font-size:17px} h1{font-size:18px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="dial">
+      <div class="dial-ring"></div>
+      <svg id="moon" width="58" height="58" viewBox="-30 -30 60 60" aria-hidden="true">
+        <circle cx="0" cy="0" r="26" fill="#20284F" stroke="rgba(196,207,230,.4)" stroke-width="1"/>
+        <path id="moonlit" d="" fill="#F3EAD6"/>
+      </svg>
+    </div>
+    <div class="h-txt">
+      <p class="eyebrow">Curiosity · Grade 8 · Chapter 11</p>
+      <h1>Keeping Time with the Skies</h1>
+      <p class="h-sub" id="hsub">Easy to hard, in order — the moon fills as you go</p>
+    </div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ============================ QUESTION BANKS ============================ */
+/* Every question and answer is drawn only from Chapter 11, "Keeping Time
+   with the Skies", Curiosity — Textbook of Science for Grade 8. */
+
+const MCQ = [
+/* --- The story & the Moon by day --- */
+{t:"Story opener",q:"Meera was in which city for the Patang Mahotsav when she noticed the Moon in the daytime?",o:["Jaipur","Ahmedabad","Varanasi","Mysuru"],a:1,e:"She was in Ahmedabad for the International Kite Festival on Makar Sankranti."},
+{t:"Story opener",q:"On which festival day does the story of Meera and the kites take place?",o:["Makar Sankranti","Holi","Diwali","Baisakhi"],a:0,e:"It was Makar Sankranti, when the Patang Mahotsav (International Kite Festival) is held."},
+{t:"Why phases happen",q:"The Moon is visible to us because it:",o:["Burns like a small star","Reflects sunlight falling on it","Glows due to Earth's heat","Produces light in its craters"],a:1,e:"The Moon does not emit light of its own. It shines because it reflects the sunlight that falls on it."},
+{t:"Why phases happen",q:"As the Moon goes through its phases, the Moon itself:",o:["Changes its shape","Shrinks and grows","Does not change shape — only what we see changes","Breaks into a crescent"],a:2,e:"The shape of the Moon itself never changes. Only the portion of the illuminated Moon that we can see from Earth changes."},
+
+/* --- Activity 11.1 --- */
+{t:"Activity 11.1",q:"Activity 11.1 is best begun on which day?",o:["The sunrise after a full Moon day","The evening of new Moon day","Any cloudy day","The day of a lunar eclipse"],a:0,e:"Begin from the sunrise after a full Moon day — that is when the Moon is easiest to spot in the sky."},
+{t:"Activity 11.1",q:"On the first day after full Moon, in which direction do you spot the Moon at sunrise?",o:["Eastern","Northern","Western","Overhead"],a:2,e:"On a full Moon day the Moon is nearly opposite the Sun, so at sunrise it is almost setting in the West."},
+{t:"Activity 11.1",q:"After about 15 days of the activity you may not see the Moon at sunrise. What should you then do?",o:["Stop the activity","Carry out the activity at sunset for the next 15 days","Watch only at midnight","Use a telescope at noon"],a:1,e:"For the next 15 days the activity is carried out at sunset, because a waxing Moon is easiest to spot at sunset."},
+{t:"Activity 11.1",q:"Besides the shape, which two things are recorded from the second day onwards?",o:["The Moon's colour and size","Whether the bright portion increased or decreased, and whether the Moon looked closer to or farther from the Sun","The temperature and wind","The number of stars nearby"],a:1,e:"Table 11.1 records the change in the size of the bright portion and the Moon–Sun separation in the sky compared with the previous day."},
+
+/* --- Phases --- */
+{t:"Phases of the Moon",q:"The period during which the bright portion of the Moon keeps decreasing is called the:",o:["Waxing period","Waning period","Eclipse period","Sidereal period"],a:1,e:"Waning is the roughly two-week period from full Moon to new Moon, when the bright portion shrinks."},
+{t:"Phases of the Moon",q:"In India the waning period of the Moon is generally called:",o:["Shukla Paksha","Adhika Maasa","Krishna Paksha","Dakshinayan"],a:2,e:"Waning = Krishna Paksha; waxing = Shukla Paksha."},
+{t:"Phases of the Moon",q:"Shukla Paksha corresponds to which period?",o:["Waxing","Waning","New Moon only","Eclipse season"],a:0,e:"Shukla Paksha is the waxing period, when the bright part of the Moon increases."},
+{t:"Phases of the Moon",q:"The day when the Moon appears as a full bright circle is called:",o:["Amavasya","Purnima","Sankranti","Paksha"],a:1,e:"Full Moon day is called Purnima; the day it is not visible is Amavasya (new Moon)."},
+{t:"Phases of the Moon",q:"Amavasya is another name for:",o:["Full Moon day","Half Moon day","New Moon day","Gibbous Moon day"],a:2,e:"On new Moon day (Amavasya) the illuminated portion of the Moon cannot be seen from Earth at all."},
+{t:"Phases of the Moon",q:"Starting from full Moon, the bright portion shrinks to a half circle in about:",o:["One week","Two days","Two weeks","One month"],a:0,e:"It takes about a week to go from a full circle to a half circle, and another week to disappear."},
+{t:"Phases of the Moon",q:"The cycle from one full Moon to the next full Moon takes about:",o:["A week","A fortnight","A month","A season"],a:2,e:"One complete cycle of phases takes about a month — about 29.5 days."},
+{t:"Phases of the Moon",q:"The changing shapes of the bright portion of the Moon as seen from Earth are called:",o:["Eclipses of the Moon","Phases of the Moon","Orbits of the Moon","Tides of the Moon"],a:1,e:"That is the definition given in the chapter: the day-to-day changing shapes seen from Earth are the phases of the Moon."},
+{t:"Phases of the Moon",q:"When MORE than half of the illuminated portion is seen from Earth, the phase is called:",o:["Crescent","Gibbous","New Moon","Half Moon"],a:1,e:"Gibbous = more than half of the illuminated portion visible."},
+{t:"Phases of the Moon",q:"When LESS than half of the illuminated portion is seen, the phase is called:",o:["Gibbous","Full","Crescent","Waxing half"],a:2,e:"Crescent = less than half of the illuminated portion visible."},
+{t:"Phases of the Moon",q:"A full cycle of phases of the Moon takes about how many days?",o:["24 days","29.5 days","354 days","365 days"],a:1,e:"The Moon takes about 29.5 days — nearly a month — to cycle through all its phases."},
+
+/* --- Locating the Moon --- */
+{t:"Locating the Moon",q:"On a full Moon day, the Moon in the sky is nearly:",o:["Next to the Sun","Opposite the Sun","Overhead at noon","Below the horizon all night"],a:1,e:"On full Moon day the Moon is nearly opposite the Sun — when the Sun rises in the East, the Moon is almost setting in the West."},
+{t:"Locating the Moon",q:"As the waning Moon's bright part shrinks, at sunrise it appears to move:",o:["Closer to the Sun in the sky","Farther from the Sun","Straight downwards","Towards the North Star"],a:0,e:"On successive mornings the waning Moon appears closer and closer to the Sun in the sky."},
+{t:"Locating the Moon",q:"When the bright part of the Moon has decreased to a half circle, at sunrise the Moon is:",o:["Setting in the West","Rising in the East","Overhead","Not visible"],a:2,e:"At that stage the half Moon stands overhead at sunrise; a few days later the crescent appears even closer to the Sun."},
+{t:"Locating the Moon",q:"A waxing Moon is easiest to spot at:",o:["Sunrise","Sunset","Midnight","Noon"],a:1,e:"A waxing Moon is easiest at sunset, and a waning Moon at sunrise."},
+{t:"Locating the Moon",q:"A waning Moon is easiest to spot at:",o:["Sunrise","Sunset","Late evening","Any time"],a:0,e:"A waning Moon is easiest to spot at sunrise — which is why Activity 11.1 begins at sunrise."},
+{t:"Locating the Moon",q:"Compared with the Sun, the Moon:",o:["Always rises exactly when the Sun sets","Always rises and sets at different times than the Sun","Rises with the Sun every day","Never rises during daylight"],a:1,e:"Because of the daily shift in its position, the Moon always rises and sets at different times than the Sun."},
+{t:"Locating the Moon",q:"The Moon rises about how much later each day?",o:["5 minutes","20 minutes","50 minutes","2 hours"],a:2,e:"Moonrise is about 50 minutes later each day, which is why the Moon can be seen in the afternoon sky on some days."},
+{t:"Locating the Moon",q:"Which body publishes moonrise times you can check for your area?",o:["Positional Astronomy Centre (India Meteorological Department)","ISRO Bengaluru","Saha Institute of Nuclear Physics","Calendar Reform Committee"],a:0,e:"The Positional Astronomy Centre of the India Meteorological Department gives moonrise times; it also publishes the Rashtriya Panchang."},
+{t:"Locating the Moon",q:"After the listed moonrise time you may need to wait about how long for the Moon to climb high enough to be seen?",o:["30 minutes","3 hours","5 minutes","12 hours"],a:0,e:"About 30 minutes past the listed moonrise time, the Moon has climbed high enough to spot."},
+{t:"Locating the Moon",q:"On some days moonrise happens in the afternoon, around:",o:["2:00–4:00 p.m.","5:00–6:00 a.m.","11:00 p.m.–1:00 a.m.","Exactly at noon"],a:0,e:"Moonrise sometimes falls around 2:00–4:00 p.m., so the Moon can be spotted in the eastern sky during daylight."},
+{t:"Locating the Moon",q:"Why does the Moon come back to nearly the same spot in the sky about 50 minutes later each day?",o:["The Earth slows down at night","The Moon moves ahead in its orbit while the Earth completes one rotation, so Earth must rotate a little more","The Moon changes its speed with its phase","Sunlight bends in the atmosphere"],a:1,e:"Earth completes one rotation in 24 hours, but by then the Moon has moved further along its orbit, so Earth must turn a little more."},
+
+/* --- Making sense of observations --- */
+{t:"Why phases happen",q:"The half of the Moon that faces the Sun is:",o:["Illuminated","Non-illuminated","In Earth's shadow","Always facing Earth"],a:0,e:"The half facing the Sun receives sunlight and is illuminated; the half facing away remains non-illuminated."},
+{t:"Why phases happen",q:"How much of the Moon always faces the Earth?",o:["All of it, in turn","Only one half","One quarter","It varies daily"],a:1,e:"As the Moon revolves around the Earth, only one half of the Moon always faces the Earth."},
+{t:"Why phases happen",q:"The portion of the Moon that faces the Earth is:",o:["Always fully illuminated","Always fully dark","Not always its illuminated part","Illuminated only during eclipses"],a:2,e:"Sometimes the whole illuminated portion faces Earth, sometimes only a part of it — that is what gives us the phases."},
+{t:"Why phases happen",q:"On New Moon day we see nothing because:",o:["Clouds block the Moon","Only the non-illuminated portion of the Moon faces the Earth","The Moon stops revolving","The Earth's shadow covers the Moon"],a:1,e:"On new Moon day only the non-illuminated half faces us, so the illuminated portion cannot be seen at all."},
+{t:"Why phases happen",q:"The change in which quantity causes the phases of the Moon?",o:["The distance of the Moon from the Sun","The fraction of the illuminated portion of the Moon seen from Earth","The size of the Moon","The brightness of sunlight"],a:1,e:"The phases arise from the change in the fraction of the illuminated portion of the Moon that is visible from Earth."},
+
+/* --- Activity 11.2 --- */
+{t:"Activity 11.2",q:"In Activity 11.2, the small soft ball on a stick represents:",o:["The Sun","The Earth","The Moon","An artificial satellite"],a:2,e:"The ball is the Moon, your head is the Earth, and the torch or lamp is the Sun."},
+{t:"Activity 11.2",q:"In Activity 11.2, your head represents:",o:["The Earth","The Sun","The Moon's orbit","A lunar eclipse"],a:0,e:"Your head stands for the Earth, at the centre of the Moon's orbit."},
+{t:"Activity 11.2",q:"From about what distance should the torchlight be shone in Activity 11.2?",o:["30 cm","1 m","3 m","30 m"],a:2,e:"A helper shines the torch from about 3 m away to represent light coming from the Sun."},
+{t:"Activity 11.2",q:"In which direction do you turn while holding the ball?",o:["Clockwise","Anti-clockwise","Back and forth","You do not turn"],a:1,e:"You turn slowly in the anti-clockwise direction with your arm outstretched, watching the ball."},
+{t:"Activity 11.2",q:"The line separating the illuminated and non-illuminated portions of the ball appears:",o:["Straight at all positions","Curved","Zig-zag","Invisible"],a:1,e:"It appears curved, just like the edge of the illuminated portion of the Moon seen from Earth."},
+
+/* --- Fig 11.5 positions --- */
+{t:"Moon's orbit",q:"The Moon appears CLOSEST to the Sun in the sky on:",o:["Full Moon day","New Moon day","Half Moon day","Gibbous day"],a:1,e:"On new Moon day the Moon appears closest to the Sun; on full Moon day it appears farthest."},
+{t:"Moon's orbit",q:"On a given day, people on different parts of the Earth see:",o:["Completely different phases","Nearly the same phase","No Moon at all","Opposite phases"],a:1,e:"Earth's rotation period of one day is much smaller than the Moon's revolution period of nearly a month, so everyone sees nearly the same phase that day."},
+
+/* --- Eclipses --- */
+{t:"Eclipses",q:"Which statement about the Moon's phases is CORRECT?",o:["They happen because Earth's shadow falls on the Moon","They happen because of the changing relative positions of the Sun, Moon and Earth","They happen because the Moon spins faster in summer","They happen because of clouds"],a:1,e:"Earth's shadow explanation is wrong. Phases occur due to the relative change in orientation of the Sun, Moon and Earth as the Moon revolves around the Earth."},
+{t:"Eclipses",q:"Earth's shadow falling on the Moon causes:",o:["A solar eclipse","A lunar eclipse","The phases of the Moon","A new Moon"],a:1,e:"Earth's shadow on the Moon causes a lunar eclipse — not the phases."},
+{t:"Eclipses",q:"A lunar eclipse can happen only on:",o:["A new Moon day","A full Moon day","A half Moon day","Any day"],a:1,e:"Lunar eclipses can only happen on a full Moon day; solar eclipses only on a new Moon day."},
+{t:"Eclipses",q:"A solar eclipse can happen only on:",o:["A full Moon day","A gibbous day","A new Moon day","A crescent day"],a:2,e:"A solar eclipse requires the Moon to be between the Earth and the Sun, which happens on new Moon day."},
+{t:"Eclipses",q:"Why do eclipses NOT occur every month?",o:["The Moon's orbit is slightly tilted with respect to Earth's orbit around the Sun","The Moon is too small","Clouds block them","The Earth stops rotating"],a:0,e:"Because of the small tilt of the Moon's orbit, the three bodies do not line up exactly every month."},
+
+/* --- Day and mean solar day --- */
+{t:"The day",q:"The apparent daily rising and setting of the Sun is primarily due to:",o:["The Sun moving around the Earth","The rotation of the Earth about its own axis","The Moon's revolution","Earth's revolution around the Sun"],a:1,e:"It is caused mainly by the Earth's rotation on its axis — this natural cycle is the foundation of the day."},
+{t:"The day",q:"The mean solar day is defined as the average time between:",o:["Two successive sunrises measured by a clock","The Sun's highest position on one day and its highest position the next day","Two successive full Moons","Two spring equinoxes"],a:1,e:"That average interval is 24 hours and is called the mean solar day."},
+{t:"The day",q:"The Sun is at its highest position in the sky when the shadow of an object is:",o:["Longest","Shortest","Pointing east","Absent"],a:1,e:"The shadow is shortest when the Sun is at the highest point in the sky."},
+{t:"Activity 11.3",q:"In Activity 11.3, what is fixed vertically in the ground?",o:["A 1 m stick","A mirror","A 10 cm nail","A thermometer"],a:0,e:"A 1 m stick is fixed vertically in a flat sunlit area."},
+{t:"Activity 11.3",q:"In Activity 11.3, dots are marked at the tip of the shadow:",o:["Every hour","Every minute","Twice a day","Only at noon"],a:1,e:"Mark a dot every minute from 11:00 a.m. until about 1:10 p.m., then count the dots to find the time of the shortest shadow."},
+{t:"Activity 11.3",q:"Observation in Activity 11.3 starts at:",o:["6:00 a.m.","11:00 a.m.","12:00 noon","3:00 p.m."],a:1,e:"Start at 11:00 a.m. and keep marking until around 1:10 p.m."},
+{t:"Activity 11.3",q:"In Table 11.2, the shortest shadow was at 12:20 on 22 March and at 12:20 on 23 March. The duration of that day was:",o:["23:59","24:00","24:20","12:20"],a:1,e:"The duration is the difference in the time of the shortest shadow on two consecutive days — here exactly 24:00."},
+{t:"Activity 11.3",q:"On 24 March 2025 the shortest shadow was at 12:19 while on 23 March it was at 12:20. The duration of the day was:",o:["24:01","24:00","23:59","23:00"],a:2,e:"12:19 minus 12:20 of the previous day gives 23 hours 59 minutes — slightly less than 24 hours."},
+
+/* --- Units of time --- */
+{t:"Units of time",q:"The cycle of the phases of the Moon is the basis of which unit of time?",o:["The day","The week","The month","The year"],a:2,e:"About 29.5 days of the Moon's phase cycle gives us the month."},
+{t:"Units of time",q:"One cycle of seasons, as the Earth revolves around the Sun, defines the:",o:["Lunar month","Solar year","Mean solar day","Paksha"],a:1,e:"The Earth takes nearly 365 and a quarter days for one revolution and undergoes one cycle of seasons — this defines a solar year."},
+{t:"Units of time",q:"The Earth takes nearly how long to complete one revolution around the Sun?",o:["354 days","365 and a quarter days","29.5 days","400 days"],a:1,e:"Nearly 365¼ days — the extra quarter day is why leap years are needed."},
+
+/* --- Lunar calendars --- */
+{t:"Lunar calendars",q:"In one cycle of seasons, roughly how many cycles of the Moon's phases fit?",o:["10","12","13","24"],a:1,e:"Nearly 12 lunar months fit into one cycle of seasons — this is how lunar calendars came into being."},
+{t:"Lunar calendars",q:"A lunar year of 12 lunar months is about how many days long?",o:["354 days","360 days","365 days","366 days"],a:0,e:"12 lunar months of about 29.5 days add up to 354 days."},
+{t:"Lunar calendars",q:"The main drawback of a purely lunar calendar is that:",o:["Its months are too long","The seasons do not stay synchronised with the same lunar months","It has no unit for the day","The Moon is hard to see"],a:1,e:"Seasons repeat in about 365 days but the lunar year is 354 days, so the two drift apart year after year."},
+{t:"Lunar calendars",q:"In a lunar calendar, the shortest unit of time is:",o:["The month","The paksha","The day","The year"],a:2,e:"A lunar calendar uses the day as the shortest unit, a month of nearly 29.5 days, and a year of 12 lunar months."},
+
+/* --- Solar calendars --- */
+{t:"Solar calendars",q:"The Gregorian calendar, widely used today, is a:",o:["Lunar calendar","Solar calendar","Luni-solar calendar","Sidereal panchang"],a:1,e:"It is a solar calendar, created so that the year stays synchronised with the seasons."},
+{t:"Solar calendars",q:"The main reason solar calendars were created was to:",o:["Track the Moon's phases exactly","Know the arrival of seasons for agricultural purposes","Count eclipses","Fix festival dates by the Moon"],a:1,e:"Knowing when seasons arrive mattered for agriculture, so the year had to stay in step with the seasons."},
+{t:"Solar calendars",q:"Why do Gregorian months have 30 days, 31 days, and February 28?",o:["To match the Moon's phases exactly","So that the months add up to 365 days","To match the seven-day week","For no particular reason"],a:1,e:"The lengths are adjusted so that the twelve months together add up to 365 days."},
+{t:"Solar calendars",q:"In the Gregorian calendar, a leap day is normally added when the year is:",o:["Divisible by 2","Divisible by 4","Divisible by 10","An odd number"],a:1,e:"If a year is divisible by four, an extra leap day is added and February has 29 days."},
+{t:"Solar calendars",q:"Leap years exist because the Earth takes:",o:["Exactly 365 days per revolution","Nearly an extra quarter of a day beyond 365 days","354 days per revolution","366 days per revolution"],a:1,e:"The extra quarter day adds up to approximately one whole day every four years."},
+{t:"Solar calendars",q:"Which of these years was NOT a leap year in the Gregorian calendar?",o:["1600","1900","2000","2024"],a:1,e:"Leap years are skipped every 100 years — 1700, 1800 and 1900 — but added back every 400 years, as in 1600 and 2000."},
+{t:"Solar calendars",q:"Leap years are added back in years like 1600 and 2000 because skipping every century year would:",o:["Make the calendar run ahead","Make the calendar lag slightly behind","Change the length of the month","Shift the day into night"],a:1,e:"Skipping all of them would over-correct, so a leap year is restored every 400 years."},
+{t:"Solar calendars",q:"The tropical year is the time between successive:",o:["Full Moons","Spring equinoxes","Solar eclipses","Sunrises"],a:1,e:"The time between successive spring equinoxes is the tropical year — the Gregorian calendar is based on it."},
+{t:"Solar calendars",q:"The sidereal year is the time taken for:",o:["The Moon to complete its phases","The same stars to rise again at sunset","The Sun to return to its highest point","One cycle of tides"],a:1,e:"The stars rising at sunset change through the year; the interval for the same stars to rise again at sunset is the sidereal year."},
+{t:"Solar calendars",q:"The sidereal year is longer than the tropical year by about:",o:["20 minutes","1 day","11 days","1 hour"],a:0,e:"Only about 20 minutes, so it takes a long time before the difference between the two calendars becomes noticeable."},
+{t:"Solar calendars",q:"Which year do modern astronomers use to keep track of Earth's position in its orbit?",o:["Tropical year","Lunar year","Sidereal year","Leap year"],a:2,e:"Astronomers use the sidereal year for tracking the Earth's position in its orbit around the Sun."},
+
+/* --- Scientific heritage --- */
+{t:"Our scientific heritage",q:"In summer, the Sun rises:",o:["Exactly in the East","A little northward of East","A little southward of East","In the West"],a:1,e:"In summer it rises a little northward of East and in winter a little southward of East."},
+{t:"Our scientific heritage",q:"The Sun rises exactly in the East and sets exactly in the West on:",o:["The solstices","The equinoxes","Full Moon days","New Moon days"],a:1,e:"Exact East–West rising and setting happens on the equinoxes; the extremes happen on the solstices."},
+{t:"Our scientific heritage",q:"The solstices occur around:",o:["June 21 and December 21","March 22 and September 22","January 14 and July 14","April 1 and October 1"],a:0,e:"The extremes of the Sun's rising position happen on the solstices, around June 21 and December 21."},
+{t:"Our scientific heritage",q:"The Sun's apparent northward movement from December to June is called:",o:["Dakshinayan","Uttarayan","Adhika Maasa","Purnimant"],a:1,e:"Northward Dec–June is Uttarayan; southward June–Dec is Dakshinayan."},
+{t:"Our scientific heritage",q:"Which ancient text records that the Sun moves southwards for six months and northwards for six months?",o:["Surya Siddhanta","Taittiriya Samhita","Rashtriya Panchang","Shaka Samhita"],a:1,e:"The Taittiriya Samhita, verse 6.5.3, records exactly this."},
+{t:"Our scientific heritage",q:"Which ancient Indian text noted that Capricorn (Makar) was in the background of the Sun around the winter solstice?",o:["Taittiriya Samhita","Surya Siddhanta","Rashtriya Panchang","Bhuvan"],a:1,e:"The Surya Siddhanta recorded this; the Indian National Calendar follows its general principles."},
+{t:"Our scientific heritage",q:"Ancient people worked out that the length of the year was approximately:",o:["354 days","360 days","365 days","400 days"],a:2,e:"Through careful sky observation, without knowing that the Earth revolves around the Sun, they arrived at about 365 days."},
+
+/* --- Luni-solar --- */
+{t:"Luni-solar calendars",q:"A luni-solar calendar primarily uses the Moon's phases but also:",o:["Ignores the seasons","Makes adjustments to stay in sync with the cycle of seasons","Drops the day as a unit","Uses only the sidereal year"],a:1,e:"It combines elements of both lunar and solar calendars and is used in many parts of India."},
+{t:"Luni-solar calendars",q:"By how many days do 12 lunar months fall short of the solar year?",o:["About 11 days","About 5 days","About 20 days","About 29 days"],a:0,e:"354 days against about 365 days leaves a shortfall of nearly 11 days each year."},
+{t:"Luni-solar calendars",q:"The extra month added in luni-solar calendars is called:",o:["Purnimant","Amant","Adhika Maasa","Paksha"],a:2,e:"Adhika Maasa, or intercalary month, is added when the accumulated difference becomes close to a full month."},
+{t:"Luni-solar calendars",q:"An intercalary month is added roughly every:",o:["Year","2–3 years","10 years","100 years"],a:1,e:"Every 2–3 years the accumulated shortfall of about 11 days per year grows close to a full month."},
+{t:"Luni-solar calendars",q:"In an Amant calendar, the new month starts:",o:["On the first day after the new Moon","On the day after the full Moon","On 22 March","On the solstice"],a:0,e:"Amant months start the day after new Moon and end on new Moon; Purnimant months start after full Moon and end on full Moon."},
+{t:"Luni-solar calendars",q:"A calendar in which the month ends on the full Moon is called:",o:["Amant","Purnimant","Shaka","Sidereal"],a:1,e:"Purnimant: the new month begins the day after the full Moon and ends on the full Moon."},
+{t:"Luni-solar calendars",q:"Which of these is a month name used in Indian luni-solar calendars?",o:["Margashirsha","Sankranti","Paksha","Purnima"],a:0,e:"The twelve names are Chaitra, Vaisakha, Jyeshtha, Ashadha, Shravana, Bhadrapada, Ashwin, Kartika, Margashirsha (or Agrahayan), Pausha, Magha and Phalguna."},
+
+/* --- Indian National Calendar --- */
+{t:"Indian National Calendar",q:"The Indian National Calendar is a:",o:["Lunar calendar","Solar calendar","Luni-solar calendar","Sidereal lunar calendar"],a:1,e:"It is a solar calendar of 365 days in a year, used along with the Gregorian calendar for official purposes."},
+{t:"Indian National Calendar",q:"The year in the Indian National Calendar begins on:",o:["1 January","21 March","22 March","14 January"],a:2,e:"It begins on 22 March, the day after the spring equinox (21 March in leap years)."},
+{t:"Indian National Calendar",q:"In the Indian National Calendar, months have:",o:["28 or 29 days","30 or 31 days","29.5 days","Exactly 30 days"],a:1,e:"Unlike the Gregorian calendar, its months have either 30 or 31 days."},
+{t:"Indian National Calendar",q:"In a regular year of the Indian National Calendar, which months have 31 days?",o:["The first to fourth","The second to sixth","The last three","All of them"],a:1,e:"The second to sixth months have 31 days and the rest have 30."},
+{t:"Indian National Calendar",q:"In a leap year of the Indian National Calendar, the extra day is added to:",o:["Chaitra","Vaisakha","Phalguna","Magha"],a:0,e:"A day is added to Chaitra, the first month, and the new year then begins on 21 March of the Gregorian calendar."},
+{t:"Indian National Calendar",q:"The Calendar Reform Committee was set up by the Government of India in:",o:["1947","1952","1956","1878"],a:1,e:"The CRC was set up in 1952 to examine existing calendars and recommend a uniform one for India."},
+{t:"Indian National Calendar",q:"The Unified National Calendar was adopted with effect from:",o:["15 August 1947","26 January 1950","21 March 1956","22 March 1957"],a:2,e:"It came into use from 21 March 1956 CE, that is, 1 Chaitra 1878 Saka."},
+{t:"Indian National Calendar",q:"21 March 1956 CE corresponds to which date of the Saka era?",o:["1 Chaitra 1878 Saka","22 Chaitra 1947 Saka","1 Vaisakha 1878 Saka","1 Chaitra 1947 Saka"],a:0,e:"The adoption date was 1 Chaitra 1878 Saka."},
+{t:"Indian National Calendar",q:"The Indian National Calendar follows the general principles of which ancient text?",o:["Taittiriya Samhita","Surya Siddhanta","Rashtriya Panchang","Shaka Purana"],a:1,e:"The CRC's calendar follows the general principles of the Surya Siddhanta."},
+{t:"Scientists",q:"Meghnad Saha is famous for:",o:["The Saha equation, relating to stars and their temperatures","Discovering the Moon's phases","Building the first Indian satellite","Writing the Surya Siddhanta"],a:0,e:"Meghnad Saha (1893–1956) was a pioneering astrophysicist; the Saha Institute of Nuclear Physics, Kolkata, is named after him."},
+{t:"Scientists",q:"Who was the chairperson of the Calendar Reform Committee?",o:["Vikram Sarabhai","Meghnad Saha","C. V. Raman","Homi Bhabha"],a:1,e:"Meghnad Saha chaired the Calendar Reform Committee."},
+{t:"Scientists",q:"The Saha Institute of Nuclear Physics is located in:",o:["Kolkata","Thiruvananthapuram","Bengaluru","Ahmedabad"],a:0,e:"It is in Kolkata and is named after Meghnad Saha."},
+
+/* --- Festivals --- */
+{t:"Festivals",q:"Diwali falls on the new Moon of the month of:",o:["Phalguna","Kartika","Vaisakha","Ashwina"],a:1,e:"Diwali falls on the new Moon of Kartika; Holi on the full Moon of Phalguna."},
+{t:"Festivals",q:"Holi is celebrated on the full Moon of:",o:["Kartika","Phalguna","Vaisakha","Magha"],a:1,e:"Holi falls on the full Moon of the month of Phalguna."},
+{t:"Festivals",q:"Buddha Purnima is celebrated on the full Moon of:",o:["Vaisakha","Chaitra","Ashadha","Pausha"],a:0,e:"Buddha Purnima falls on the full Moon of Vaisakha."},
+{t:"Festivals",q:"Dussehra is celebrated on which day of the month of Ashwina?",o:["First day","Tenth day","Full Moon day","New Moon day"],a:1,e:"Dussehra is celebrated on the tenth day of the month of Ashwina."},
+{t:"Festivals",q:"Eid-ul-Fitr is celebrated after sighting the:",o:["Full Moon at the start of Ramazan","Crescent Moon at the end of Ramazan","Half Moon of Kartika","First star after sunset"],a:1,e:"It is celebrated after sighting the crescent Moon at the end of the month of Ramazan."},
+{t:"Festivals",q:"Why can Eid-ul-Fitr occur in different Gregorian months year after year?",o:["It follows a purely lunar calendar, which does not correct for the difference from the solar year","It follows the sidereal year","It is fixed by the Positional Astronomy Centre","It depends on the monsoon"],a:0,e:"Purely lunar calendars add no intercalary month, so the date keeps sliding earlier by about 11 days each year."},
+{t:"Festivals",q:"For festivals based on luni-solar calendars, the shift in the Gregorian date is typically:",o:["Less than a month","More than three months","Exactly 11 days every year","Zero"],a:0,e:"The intercalary month corrects most of the drift, so the shift stays less than a month."},
+{t:"Festivals",q:"Which group of festivals follows a solar sidereal calendar?",o:["Diwali, Holi, Dussehra","Makar Sankranti, Pongal, Bihu, Vaisakhi, Poila Baisakh, Puthandu","Eid-ul-Fitr and Buddha Purnima","Only Diwali"],a:1,e:"These fall on almost the same Gregorian date every year because they follow a solar sidereal calendar."},
+{t:"Festivals",q:"Makar Sankranti moves ahead by one day in the tropical calendar every:",o:["4 years","71 years","100 years","400 years"],a:1,e:"The slow wobble of the Earth's axis makes sidereal-calendar festivals drift — Makar Sankranti by one day every 71 years."},
+{t:"Festivals",q:"The slow drift of sidereal festivals away from the solstices and equinoxes is caused by:",o:["The slow wobble of the Earth's axis","The Moon moving away from the Earth","Leap years","Adhika Maasa"],a:0,e:"It is like the wobbling axis of a spinning top, and comes from the small difference between sidereal and tropical years."},
+{t:"Festivals",q:"Festival dates can differ by a day between Eastern and Western India because:",o:["Different states use different months","The exact lunar phase at sunrise matters, and sunrise happens earlier in the East","Clocks are set differently","Eclipses vary by state"],a:1,e:"Many festival dates depend on the exact lunar phase at sunrise, and sunrise is earlier in Eastern India."},
+{t:"Festivals",q:"The Rashtriya Panchang is published annually by the:",o:["Positional Astronomy Centre","ISRO","Saha Institute","Calendar Reform Committee"],a:0,e:"It gives detailed calculations of the positions of the Moon and Sun for a central location in India, and advance intimation of festival dates."},
+{t:"Arts and the sky",q:"Chandrakauns, Chandranandan and Shubhapantuvarali are examples of:",o:["Ragas inspired by the Moon","Types of calendars","Dance forms","Indian satellites"],a:0,e:"They are ragas in Indian classical music; Shubhapantuvarali also means auspicious moon."},
+{t:"Arts and the sky",q:"Chandrakala and Ardhachandran are:",o:["Mudras (hand gestures) in Bharatanatyam","Names of months","Phases of the Moon in the Shaka calendar","ISRO missions"],a:0,e:"They are Moon-related mudras found in Bharatanatyam; other dance forms such as Kathak, Odissi and Kuchipudi do the same."},
+
+/* --- Satellites --- */
+{t:"Satellites",q:"The Moon is Earth's:",o:["Artificial satellite","Natural satellite","Nearest planet","Second Sun"],a:1,e:"The Moon is Earth's natural satellite; human-made ones are called artificial satellites."},
+{t:"Satellites",q:"Most artificial satellites orbit at about what height above Earth's surface?",o:["80 km","800 km","8,000 km","80,000 km"],a:1,e:"Most orbit about 800 km above the surface and take roughly 100 minutes for one orbit."},
+{t:"Satellites",q:"Roughly how long does such a satellite take to complete one orbit?",o:["24 hours","100 minutes","50 minutes","29.5 days"],a:1,e:"Roughly 100 minutes per orbit."},
+{t:"Satellites",q:"In the night sky, artificial satellites appear as:",o:["Large bright discs","Tiny specks moving across the sky","Flashing red lights near the horizon","Streaks that vanish instantly"],a:1,e:"They look like a point of light with steady or flickering brightness, moving very fast across the sky."},
+{t:"Satellites",q:"Which of these is NOT listed in the chapter as a use of artificial satellites?",o:["Communication","Weather monitoring","Producing electricity for homes on Earth","Disaster management"],a:2,e:"The chapter lists communication, navigation, weather monitoring, disaster management and scientific research."},
+{t:"Satellites",q:"The Cartosat series of satellites is used to:",o:["Capture high-quality images of Earth to improve maps, plan cities and handle disasters","Study the Sun","Land on the Moon","Observe distant stars"],a:0,e:"Cartosat images feed the mapping platform Bhuvan, which shows terrain, soil, land use, vegetation and more."},
+{t:"Satellites",q:"Bhuvan is:",o:["An ISRO rocket","A mapping platform that uses Cartosat images","A student satellite","A lunar mission"],a:1,e:"Bhuvan uses Cartosat images to show terrain, soil, land use and vegetation."},
+{t:"Satellites",q:"AstroSat is an ISRO mission that:",o:["Makes scientific observations of stars and other celestial objects","Maps Indian cities","Studies Mars","Removes space debris"],a:0,e:"AstroSat is India's mission for scientific observations of stars and other celestial objects."},
+{t:"Satellites",q:"Aditya L1 was launched to study:",o:["The Moon","The Sun","Mars","Space debris"],a:1,e:"Aditya L1 studies the Sun; Chandrayaan 1, 2 and 3 went to the Moon and Mangalyaan to Mars."},
+{t:"Satellites",q:"Mangalyaan was India's mission to:",o:["The Moon","Mars","The Sun","Venus"],a:1,e:"Mangalyaan is India's Mars mission."},
+{t:"Satellites",q:"AzaadiSat, InspireSat-1 and Jugnu are examples of:",o:["Small satellites built and launched by Indian students","Foreign weather satellites","Types of space debris","Lunar landers"],a:0,e:"ISRO lets Indian students build and launch such small satellites."},
+{t:"Satellites",q:"According to Activity 11.4, the best time to spot an artificial satellite is:",o:["At noon","Just before sunrise or after sunset","At midnight only","During a solar eclipse"],a:1,e:"Go just before sunrise or after sunset, with an adult, to a place with a clear view of the sky."},
+{t:"Satellites",q:"Space debris is dangerous mainly because it:",o:["Blocks sunlight","Crowds space and could collide with working satellites","Changes the Moon's phases","Slows Earth's rotation"],a:1,e:"Small debris burns up in the atmosphere, but larger pieces can crash on the ground and can collide with working satellites."},
+{t:"Scientists",q:"Vikram Ambalal Sarabhai is known as the:",o:["Father of the Indian Space programme","Father of the Indian calendar","Discoverer of the Saha equation","First Indian astronaut"],a:0,e:"Sarabhai (1919–1971) pioneered the effort to launch India's first artificial satellites."},
+{t:"Scientists",q:"The Vikram Sarabhai Space Centre (VSSC) is located in:",o:["Kolkata","Ahmedabad","Thiruvananthapuram","Sriharikota"],a:2,e:"VSSC in Thiruvananthapuram is the ISRO centre that develops rockets and launch vehicle technology."},
+
+/* --- Tides --- */
+{t:"Tides",q:"The rise and fall of sea water levels is called:",o:["Waves","Tides","Currents","Eclipses"],a:1,e:"Tides follow a regular pattern and are closely related to the Moon's position and phase."},
+{t:"Tides",q:"If a high tide occurs at a certain time today, a similar tide will come about how much later tomorrow?",o:["50 minutes later","10 minutes later","2 hours later","At exactly the same time"],a:0,e:"About 50 minutes later — the same delay by which moonrise shifts each day."},
+
+/* --- Case-based MCQs --- */
+{t:"Case study",c:"Vaishali stays awake one night and watches the sky carefully. She sees the Moon in the sky continuously from sunset right through to sunrise.",q:"Which phase of the Moon did Vaishali see?",o:["New Moon","Crescent Moon","Full Moon","Half Moon"],a:2,e:"Only the full Moon is nearly opposite the Sun, so it rises around sunset and sets around sunrise — visible all night."},
+{t:"Case study",c:"Ravi says: \u201cI saw a crescent Moon rising in the East while the Sun was setting.\u201d Kaushalya says: \u201cOnce I saw a gibbous Moon during the afternoon in the East.\u201d",q:"Who is telling the truth?",o:["Ravi","Kaushalya","Both","Neither"],a:1,e:"A Moon rising in the East exactly at sunset must be full, not crescent, so Ravi is wrong. A waxing gibbous Moon rises in the afternoon in the East and can be seen in daylight — Kaushalya is right."},
+{t:"Case study",c:"Amol was born on the 6th of May, which happened to be a full Moon day that year.",q:"Will his birthday fall on a full Moon day every year?",o:["Yes, every year","No, because the lunar year of 354 days does not match the 365-day solar year","Yes, but only in leap years","Only if 6 May is a Sunday"],a:1,e:"Full Moon dates shift by about 11 days each Gregorian year, so 6 May will usually not be a full Moon day."},
+{t:"Case study",c:"A total of 37 full Moons occur during 3 years of a solar calendar. Those 3 years contain 3 \u00d7 12 = 36 calendar months.",q:"What must be true?",o:["Every month has exactly one full Moon","At least two full Moons fall in the same calendar month","No month has a full Moon","There are 37 months in 3 years"],a:1,e:"37 full Moons must be shared among only 36 months, so at least one month has to hold two of them."},
+{t:"Case study",c:"Scientific studies show that the Moon is slowly getting farther from the Earth and slower in its revolution, so a lunar month becomes longer.",q:"Will luni-solar calendars need an intercalary month more often or less often?",o:["More often","Less often","Exactly as often","Never again"],a:1,e:"Longer lunar months make 12 lunar months add up closer to 365 days, so the yearly shortfall shrinks and Adhika Maasa is needed less often."},
+{t:"Case study",c:"Malini looked up at sunset and saw the Moon standing directly overhead.",q:"What did she see, and in which phase was it?",o:["A crescent Moon, waning","A half Moon, waxing","A full Moon, waning","A gibbous Moon, waxing"],a:1,e:"A waning half Moon is overhead at sunrise, so the Moon overhead at sunset is the half Moon of the waxing (Shukla Paksha) period."},
+{t:"Case study",c:"Imagine leap years were abandoned altogether. The calendar would then drift by about one day every four years, and Independence Day, 15 August, would slowly slide through the seasons.",q:"Roughly how long before Independence Day falls in winter?",o:["About 70 years","About 700 years","About 70,000 years","It would never happen"],a:1,e:"Reaching winter needs a shift of about half a year, roughly 182 days. At 1 day per 4 years, 182 \u00d7 4 \u2248 730 years."},
+{t:"Case study",c:"Naira sees a picture of a night sky in which stars are drawn shining inside the dark part of a crescent Moon, with the dark part clearly outlined against the sky.",q:"What is wrong with the picture?",o:["Nothing is wrong","Stars cannot be seen through the Moon, and the non-illuminated part should not be visible","The Moon should be square","Crescent Moons do not exist"],a:1,e:"The Moon is a solid body — it blocks starlight — and the non-illuminated portion reflects no sunlight, so it cannot be seen."},
+{t:"Case study",c:"On 7 April 2025 the Moon rose at 14:23 and on 8 April 2025 it rose at 15:17 in the same place.",q:"What does this pair of observations show?",o:["Moonrise gets about 50 minutes later each day","The Moon rises at the same time daily","The Moon rises only at night","Moonrise gets earlier each day"],a:0,e:"The gap of about 54 minutes matches the roughly 50-minute daily delay in moonrise."},
+{t:"Case study",c:"A farmer wants a calendar that tells him reliably when the sowing season will begin each year.",q:"Which calendar suits him best, and why?",o:["A purely lunar calendar, because months are exact","A solar calendar, because it stays synchronised with the cycle of seasons","A calendar with no leap years","Any calendar — all keep pace with the seasons"],a:1,e:"Knowing the arrival of seasons for agriculture was exactly why solar calendars were created."}
+];
+
+const SHORT = [
+{t:"Why phases happen",q:"Why does the Moon shine?",a:"The Moon does not emit light of its own. It shines because it reflects the sunlight that falls on it."},
+{t:"Why phases happen",q:"Does the shape of the Moon actually change during a month?",a:"No. The shape of the Moon itself does not change — only the part of its illuminated portion that we can see from the Earth changes."},
+{t:"Phases of the Moon",q:"Define the phases of the Moon.",a:"The changing shapes of the bright portion of the Moon from one day to another, as seen from the Earth, are called the phases of the Moon."},
+{t:"Phases of the Moon",q:"What is the waning period?",a:"The roughly two-week period during which the bright portion of the Moon keeps decreasing — from full Moon to new Moon. In India it is generally called Krishna Paksha."},
+{t:"Phases of the Moon",q:"What is the waxing period?",a:"The period during which the bright part of the Moon increases — from new Moon to full Moon. In India it is called Shukla Paksha."},
+{t:"Phases of the Moon",q:"What are Purnima and Amavasya?",a:"Purnima is the full Moon day, when the Moon appears as a full bright circle. Amavasya is the new Moon day, when the Moon is not visible."},
+{t:"Phases of the Moon",q:"How long does the Moon take to complete one cycle of phases?",a:"About 29.5 days, that is, nearly a month. The cycle from one full Moon to the next takes about a month."},
+{t:"Phases of the Moon",q:"Distinguish between the gibbous and crescent phases.",a:"In the gibbous phase more than half of the illuminated portion of the Moon is seen from the Earth. In the crescent phase less than half of it is seen."},
+{t:"Why phases happen",q:"Which half of the Moon is illuminated at any time?",a:"The half that faces the Sun receives sunlight and is illuminated. The half facing away from the Sun remains non-illuminated."},
+{t:"Why phases happen",q:"How much of the Moon faces the Earth, and is that part always lit?",a:"Only one half of the Moon always faces the Earth. That half is not always the illuminated part — sometimes all of the lit portion faces us, sometimes only a part of it."},
+{t:"Why phases happen",q:"Why can we see nothing of the Moon on New Moon day?",a:"On New Moon day only the non-illuminated portion of the Moon faces the Earth, so the illuminated portion cannot be seen at all."},
+{t:"Why phases happen",q:"What exactly causes the phases of the Moon?",a:"The change in the fraction of the Moon's illuminated portion that is visible from the Earth, as the Moon revolves around the Earth and the relative orientation of the Sun, Moon and Earth changes."},
+{t:"Activity 11.1",q:"Why is Activity 11.1 started on the morning after a full Moon?",a:"Because that is when the Moon is easiest to spot — a waning Moon is easiest to see at sunrise, and it can be found in the western sky just after a full Moon."},
+{t:"Activity 11.1",q:"What five things are recorded in Table 11.1?",a:"The day, the date, whether the Moon was seen at sunrise or sunset, the appearance of the Moon (shaded circle), the size of the bright portion compared with the previous day, and the Moon–Sun separation compared with the previous day."},
+{t:"Activity 11.1",q:"Why does Activity 11.1 switch to sunset observations after about 15 days?",a:"After about 15 days the Moon becomes a waxing Moon, which cannot be spotted at sunrise but is easiest to see at sunset."},
+{t:"Activity 11.2",q:"What do the ball, your head and the torch represent in Activity 11.2?",a:"The ball on the stick is the Moon, your head is the Earth, and the torchlight (shone from about 3 m) or the electric lamp is the Sun."},
+{t:"Activity 11.2",q:"What does Activity 11.2 tell us about the line separating the lit and unlit parts?",a:"It appears curved, not straight — just like the curved edge of the illuminated portion of the Moon that we see from the Earth on most days."},
+{t:"Locating the Moon",q:"Where is the Moon at sunrise on a full Moon day?",a:"It is nearly opposite the Sun, so as the Sun rises in the East the full Moon is almost setting in the West."},
+{t:"Locating the Moon",q:"When is a waxing Moon easiest to spot, and when a waning Moon?",a:"A waxing Moon is easiest to spot at sunset and a waning Moon at sunrise."},
+{t:"Locating the Moon",q:"By how much does moonrise get delayed each day, and why?",a:"By about 50 minutes. While the Earth completes one rotation in 24 hours, the Moon has moved ahead in its orbit, so the Earth must rotate a little more for the Moon to appear at nearly the same spot."},
+{t:"Locating the Moon",q:"Why can the Moon sometimes be seen in the daytime?",a:"Because the Moon rises about 50 minutes later each day, moonrise can fall in the afternoon (around 2:00–4:00 p.m.), so the Moon is in the sky while the Sun is still up."},
+{t:"Locating the Moon",q:"Where is the Moon at sunrise when its bright part has shrunk to a half circle?",a:"It is overhead. A few days later, as a crescent, it appears even closer to the Sun in the sky."},
+{t:"Moon's orbit",q:"On which day does the Moon appear closest to the Sun in the sky, and on which day farthest?",a:"Closest on New Moon day and farthest on Full Moon day."},
+{t:"Moon's orbit",q:"Why do people in different parts of the Earth see nearly the same phase on a given day?",a:"Because the Earth's rotation period of one day is much smaller than the Moon's revolution period of nearly a month, so the Moon's position hardly changes during one day."},
+{t:"Eclipses",q:"Correct this statement: 'The phases of the Moon are caused by the Earth's shadow falling on the Moon.'",a:"That is an incorrect explanation. Phases occur due to the relative change in orientation of the Sun, Moon and Earth as the Moon revolves around the Earth. The Earth's shadow on the Moon causes a lunar eclipse, not the phases."},
+{t:"Eclipses",q:"On which days can lunar and solar eclipses occur?",a:"Lunar eclipses can happen only on a full Moon day and solar eclipses only on a new Moon day."},
+{t:"Eclipses",q:"Why do we not get an eclipse every month?",a:"Because the Moon's orbit is slightly tilted with respect to the Earth's orbit around the Sun, so the three bodies do not line up exactly every month."},
+{t:"The day",q:"What is a mean solar day?",a:"The average time the Sun takes to go from its highest position in the sky on one day to its highest position on the next day. It is 24 hours."},
+{t:"The day",q:"How can you find the time when the Sun is at its highest position?",a:"By measuring the length of the shadow cast by an object through the day. The shadow is shortest when the Sun is at its highest point in the sky."},
+{t:"The day",q:"What causes the Sun's apparent daily journey across the sky?",a:"Primarily the rotation of the Earth around its own axis. This natural cycle is the foundation of the day as a unit of time."},
+{t:"Activity 11.3",q:"Describe how a solar day is measured in Activity 11.3.",a:"Fix a 1 m stick vertically in sunlit ground. From 11:00 a.m. to about 1:10 p.m., mark a dot every minute at the tip of the shadow. Count the dots to find the time of the shortest shadow. The difference between the times of the shortest shadow on two consecutive days gives the duration of the solar day."},
+{t:"Units of time",q:"What is a solar year?",a:"The time in which the Earth completes one revolution around the Sun — nearly 365 and a quarter days — during which the Earth undergoes one full cycle of seasons."},
+{t:"Lunar calendars",q:"How did lunar calendars come into being?",a:"People noticed that nearly 12 cycles of the Moon's phases fit into one cycle of seasons, so they built calendars with the day as the shortest unit, a month of nearly 29.5 days, and a year of 12 lunar months."},
+{t:"Lunar calendars",q:"What is the main problem with a purely lunar calendar?",a:"The seasons do not stay synchronised with the same lunar months in successive years, because seasons repeat in about 365 days while the lunar year is only 354 days long."},
+{t:"Solar calendars",q:"Why were solar calendars created?",a:"Because it was important to know the arrival of seasons for agricultural purposes, so the year needed to stay synchronised with the seasons."},
+{t:"Solar calendars",q:"Why do the months of the Gregorian calendar have unequal lengths?",a:"Their lengths are adjusted so that the twelve months add up to 365 days — some have 30 days, others 31, and February has 28."},
+{t:"Solar calendars",q:"What is a leap year and why is it needed?",a:"The Earth takes nearly an extra quarter of a day beyond 365 days for one revolution. These extra hours add up to about one day every four years, so an extra day is added to a year divisible by four, making February 29 days long."},
+{t:"Solar calendars",q:"State the century rule for leap years.",a:"Leap years are skipped every 100 years — as in 1700, 1800 and 1900 — but a leap year is added back every 400 years, as in 1600 and 2000, so that the calendar stays closely matched with the seasons."},
+{t:"Solar calendars",q:"Distinguish between a tropical year and a sidereal year.",a:"A tropical year is the time between successive spring equinoxes, and the Gregorian calendar is based on it. A sidereal year is the time taken for the same stars to rise again at sunset. The sidereal year is longer by a mere 20 minutes."},
+{t:"Our scientific heritage",q:"What are Uttarayan and Dakshinayan?",a:"Uttarayan is the Sun's apparent northward movement from December to June; Dakshinayan is its apparent southward movement from June to December. The cycle repeats every year and is closely linked to the changing seasons."},
+{t:"Our scientific heritage",q:"Does the Sun always rise exactly in the East?",a:"No. In summer it rises a little northward of East and in winter a little southward of East. It rises exactly in the East only on the equinoxes; the extremes occur on the solstices, around June 21 and December 21."},
+{t:"Luni-solar calendars",q:"What is a luni-solar calendar?",a:"A calendar that primarily uses the Moon's phases for counting days and months but also makes adjustments to stay in sync with the cycle of seasons, thus combining elements of lunar and solar calendars."},
+{t:"Luni-solar calendars",q:"What is Adhika Maasa and why is it added?",a:"Adhika Maasa is an extra or intercalary month. Twelve lunar months fall short of the solar year by nearly 11 days, so after 2–3 years the accumulated difference is close to a full month and an extra month is added to keep the lunar cycle in step with the solar year."},
+{t:"Luni-solar calendars",q:"Distinguish between Amant and Purnimant calendars.",a:"In Amant calendars the new month begins on the first day after the new Moon and ends on the new Moon day. In Purnimant calendars the month begins the day after the full Moon and ends on the full Moon."},
+{t:"Indian National Calendar",q:"Give three features of the Indian National Calendar.",a:"It is a solar calendar of 365 days; the year begins on 22 March, the day after the spring equinox; its months have either 30 or 31 days, with the second to sixth months having 31 days in a regular year."},
+{t:"Indian National Calendar",q:"How is a leap year handled in the Indian National Calendar?",a:"Leap years are matched to the Gregorian calendar by adding a day to Chaitra, the first month. In such years the new year begins on 21 March of the Gregorian calendar."},
+{t:"Indian National Calendar",q:"What was the Calendar Reform Committee?",a:"A committee set up by the Government of India in 1952 to examine all the calendars then in use and recommend an accurate, uniform calendar for the whole country. Its Unified National Calendar was adopted from 21 March 1956 CE, that is, 1 Chaitra 1878 Saka."},
+{t:"Scientists",q:"Write two facts about Meghnad Saha.",a:"Meghnad Saha (1893–1956) was a pioneering Indian astrophysicist who studied stars and their temperatures and developed the Saha equation. He chaired the Calendar Reform Committee, and the Saha Institute of Nuclear Physics, Kolkata, is named after him."},
+{t:"Scientists",q:"Write two facts about Vikram Sarabhai.",a:"Vikram Ambalal Sarabhai (1919–1971), a researcher in space science and nuclear physics, is known as the Father of the Indian Space programme and pioneered the effort to launch India's first artificial satellites. The Vikram Sarabhai Space Centre in Thiruvananthapuram is named after him."},
+{t:"Festivals",q:"Why do most Indian festivals fall on different Gregorian dates each year?",a:"Because they are tied to the phases of the Moon and are based on lunar or luni-solar calendars, whose months do not match the Gregorian months."},
+{t:"Festivals",q:"Name the lunar month or day linked with Diwali, Holi, Buddha Purnima and Dussehra.",a:"Diwali — new Moon of Kartika; Holi — full Moon of Phalguna; Buddha Purnima — full Moon of Vaisakha; Dussehra — tenth day of the month of Ashwina."},
+{t:"Festivals",q:"Why can Eid-ul-Fitr fall in different Gregorian months in different years, while Diwali does not drift so far?",a:"Eid-ul-Fitr follows a purely lunar calendar, which does not correct for the difference between the lunar and solar year. Luni-solar calendars add an intercalary month every few years, so festivals like Diwali shift by less than a month."},
+{t:"Festivals",q:"Why does Makar Sankranti fall on nearly the same Gregorian date each year, yet still drift slowly?",a:"It follows a solar sidereal calendar, which is close to the tropical year used by the Gregorian calendar. Because of the small difference between sidereal and tropical years — caused by the slow wobble of the Earth's axis — its date moves ahead by one day every 71 years."},
+{t:"Satellites",q:"What is the difference between a natural and an artificial satellite?",a:"The Moon is Earth's natural satellite, orbiting the planet on its own. Artificial satellites are human-made objects launched from the Earth by various countries to orbit it."},
+{t:"Satellites",q:"List the uses of artificial satellites given in the chapter.",a:"Communication, navigation, weather monitoring, disaster management and scientific research."},
+{t:"Satellites",q:"How high do most artificial satellites orbit, and how long is one orbit?",a:"Most orbit about 800 km above the Earth's surface and take roughly 100 minutes to complete one orbit."},
+{t:"Satellites",q:"Match the ISRO missions to their targets: Chandrayaan, Aditya L1, Mangalyaan.",a:"Chandrayaan 1, 2 and 3 went to the Moon; Aditya L1 studies the Sun; Mangalyaan went to Mars."},
+{t:"Satellites",q:"How can you recognise an artificial satellite in the sky?",a:"Look just before sunrise or after sunset from a place with a clear view. A satellite looks like a point of light with steady or flickering brightness, moving very fast across the sky. It can be seen with the naked eye or with binoculars."},
+{t:"Satellites",q:"What is space debris and why is it a problem?",a:"Old satellites and rocket parts that remain in space after their useful life. This debris crowds space and could collide with working satellites. Small pieces burn up in the atmosphere, but larger ones can crash on the ground, so countries are working together to remove it."},
+{t:"Tides",q:"How are tides related to the Moon?",a:"Tides — the rise and fall of sea water levels — follow a regular pattern. A tide comes about 50 minutes later each day, the same delay by which moonrise shifts, and tide levels are closely related to the Moon's position and phase."},
+{t:"Case study",c:"Naira watches the Moon at sunrise for several days. On the first day the bright portion is a full circle; a week later it is a half circle; and each day the Moon looks nearer to the Sun in the sky.",q:"Name the period she is observing, its Indian name, and say what she will see after another week.",a:"She is observing the waning period, called Krishna Paksha in India. After another week the bright portion shrinks to nothing and she reaches the new Moon day (Amavasya), when the Moon is not visible."},
+{t:"Case study",c:"A newspaper lists moonrise at 14:23 today.",q:"At roughly what time will moonrise be listed tomorrow, and when should Naira actually step out to look?",a:"Roughly 50 minutes later, that is, around 15:13. She should step out about 30 minutes past the listed moonrise time, so that the Moon has climbed high enough to be seen."},
+{t:"Case study",c:"A community follows a purely lunar calendar of 354 days, while its neighbours follow a solar calendar of 365 days.",q:"After 3 years, how far apart will their new year days be, and how do luni-solar calendars fix this?",a:"They drift by about 11 days a year, so after 3 years the gap is roughly 33 days — close to a whole month. Luni-solar calendars fix it by adding an intercalary month, Adhika Maasa, every 2–3 years."},
+{t:"Case study",c:"On a school trip to the seaside, Naira notices high tide at 6:00 a.m. one morning.",q:"When will a similar tide occur the next morning, and what is this linked to?",a:"About 50 minutes later, near 6:50 a.m. The pattern is linked to the Moon, which also rises about 50 minutes later each day; tide levels are closely related to the Moon's position and phase."},
+{t:"Case study",c:"Two friends in Kolkata and Ahmedabad find that a festival is listed on different dates in their local panchangs for the same year.",q:"Why does this happen, and how is uniformity maintained?",a:"Many Indian festival dates depend on the exact lunar phase at sunrise, and sunrise happens earlier in Eastern India and later in Western India, so the date can shift by a day. The Positional Astronomy Centre publishes the Rashtriya Panchang each year, calculated for a central location in India, and gives advance intimation of festival dates to the Government of India."},
+{t:"Case study",c:"Naira spots a fast-moving point of light crossing the sky about half an hour after sunset. It does not twinkle like the stars around it and disappears within a few minutes.",q:"What is she most likely seeing, and how could she confirm it?",a:"An artificial satellite — it appears as a tiny speck of light with steady or flickering brightness, moving very fast, and is best spotted just after sunset or before sunrise. She could confirm it using mobile apps or websites that list the satellites visible from her location and their pass timings."}
+];
+
+const LONG = [
+{t:"Why phases happen",q:"Explain in detail why the Moon shows phases as it revolves around the Earth, naming the phases in order through one complete cycle.",
+a:"<ul><li>The Moon does not emit light of its own; it shines by reflecting sunlight. The half of the Moon facing the Sun is <b>illuminated</b> and the other half remains <b>non-illuminated</b>.</li><li>As the Moon revolves around the Earth, only one half of the Moon always faces the Earth — but that half is not always its illuminated half.</li><li>We can see only the illuminated portion of the Moon. Sometimes the entire illuminated portion faces us, sometimes only a part of it. The change in this visible fraction is what we call the phases.</li><li><b>The order of phases:</b> starting from <b>full Moon</b>, when the entire illuminated portion is seen, the visible part shrinks through the <b>gibbous</b> phase (more than half seen), then a <b>half circle</b> after about a week, then the <b>crescent</b> phase (less than half seen), until at <b>new Moon</b> nothing of the illuminated portion is seen — about 15 days after the full Moon.</li><li>The bright part then grows back through crescent, half circle and gibbous to full Moon again. Full Moon to new Moon is the <b>waning</b> period (Krishna Paksha) and new Moon back to full Moon is the <b>waxing</b> period (Shukla Paksha). The whole cycle takes about a month.</li><li>The phases are <b>not</b> caused by the Earth's shadow. The Earth's shadow on the Moon causes a lunar eclipse.</li></ul>"},
+{t:"Activity 11.2",q:"Describe Activity 11.2 fully, and explain how it models the phases of the Moon.",
+a:"<ul><li><b>Materials and set-up:</b> Take a small soft ball and insert a stick into it — this is the Moon. Go to a dark open place at night. Ask a teacher or guardian to shine a torchlight towards you from about 3 m away, or stand near an electric lamp — this is the Sun. Your head is the Earth.</li><li><b>Procedure:</b> Hold the ball at arm's length, slightly above your head. First keep it towards the direction of the lamp and note whether the side facing you looks lit. Then turn slowly <b>anti-clockwise</b> with your arm outstretched, watching the ball all the way round.</li><li><b>Observations:</b> When the ball is held towards the lamp you see only its non-illuminated side — like <b>new Moon</b> day. When it is held opposite the direction of the lamp you face the whole illuminated side — like <b>full Moon</b> day. In between, the shape of the lit portion changes, and the line separating the lit and unlit parts appears <b>curved</b>.</li><li><b>Conclusion:</b> The shape of the illuminated portion you see depends on where the ball is with respect to the lamp — exactly as the Moon's phase depends on the relative positions of the Sun, Moon and Earth.</li></ul>"},
+{t:"Locating the Moon",q:"Explain how knowing the phase of the Moon helps you decide where and when to look for it, and why the Moon rises about 50 minutes later each day.",
+a:"<ul><li>On a <b>full Moon day</b> the Moon is nearly opposite the Sun, so as the Sun rises in the East the Moon is almost setting in the West.</li><li>On the following mornings, as the bright portion shrinks, the Moon appears to move <b>closer to the Sun</b> in the sky. When the bright part is a half circle, the Moon is <b>overhead at sunrise</b>. A few days later the crescent is closer still to the Sun.</li><li>Therefore a <b>waxing Moon is easiest to spot at sunset</b>, and a <b>waning Moon at sunrise</b>. The Moon always rises and sets at times different from the Sun.</li><li><b>The 50-minute delay:</b> The Earth completes one rotation in 24 hours, but in that time the Moon has moved a little further along its orbit around the Earth. So the Earth has to rotate some more for the Moon to appear at nearly the same spot — which happens about 50 minutes later than the previous day.</li><li>This is why moonrise sometimes falls in the afternoon, around 2:00–4:00 p.m., and the Moon can be seen in the eastern sky in daylight. It also helps to wait about 30 minutes past the listed moonrise time for the Moon to climb high enough to be seen.</li></ul>"},
+{t:"Units of time",q:"Explain how the natural cycles in the sky gave us the day, the month and the year, and describe how the length of a day can be measured.",
+a:"<ul><li><b>The day:</b> The Sun appears to rise in the East and set in the West because of the <b>rotation of the Earth about its own axis</b>. The average time from the Sun's highest position on one day to its highest position the next day is 24 hours — the <b>mean solar day</b>.</li><li><b>Measuring it (Activity 11.3):</b> Fix a 1 m stick vertically in flat sunlit ground. From 11:00 a.m. to about 1:10 p.m., mark a dot at the tip of the shadow every minute. The shadow is shortest when the Sun is highest; count the dots to find that time. The difference between the times of the shortest shadow on two consecutive days gives the duration of the solar day — for example 12:20 and 12:20 give 24:00, while 12:20 and 12:19 give 23:59. The average comes out nearly 24 hours.</li><li><b>The month:</b> The Moon takes about <b>29.5 days</b> to cycle through all its phases. This cycle is the basis of the month.</li><li><b>The year:</b> The Earth revolves around the Sun in nearly <b>365 and a quarter days</b> and undergoes one full cycle of seasons in that time, which defines the <b>solar year</b>.</li></ul>"},
+{t:"Lunar calendars",q:"Compare lunar, solar and luni-solar calendars, with their units and their problems.",
+a:"<ul><li><b>Lunar calendar:</b> People noticed that nearly 12 cycles of the Moon's phases fit into one cycle of seasons. So the day is the shortest unit, the month is nearly 29.5 days, and the year is 12 lunar months. The Moon's phases give an easy and perfectly sound way to track time. <b>Problem:</b> the lunar year is only 354 days while seasons repeat in about 365 days, so the seasons do not stay synchronised with the same lunar months in successive years.</li><li><b>Solar calendar:</b> Knowing the arrival of seasons mattered for agriculture, so calendars were made to follow the Sun. The <b>Gregorian calendar</b> is a solar calendar: months are adjusted to add up to 365 days — some 30 days, others 31, and February 28. The extra quarter day per revolution is handled by a <b>leap year</b> every four years, when February has 29 days.</li><li><b>Luni-solar calendar:</b> It uses the Moon's phases for days and months but adjusts to keep pace with the seasons. Since 12 lunar months fall short by nearly 11 days a year, every 2–3 years the difference grows close to a full month and an extra month, <b>Adhika Maasa</b> (intercalary month), is added. Such calendars are used in many parts of India.</li></ul>"},
+{t:"Solar calendars",q:"Explain the leap year rules of the Gregorian calendar and why each correction is needed.",
+a:"<ul><li>The Earth takes nearly <b>365 and a quarter days</b> for one revolution around the Sun. The extra quarter of a day adds up to approximately one full day every four years.</li><li><b>First rule:</b> if a year is divisible by four, an extra leap day is added and February has 29 days. This keeps the calendar well synchronised with the seasons.</li><li><b>Why more correction is needed:</b> the Earth actually takes slightly <b>less</b> than 365¼ days to go from one spring equinox to the next. Adding a day every four years therefore adds a little too much over time.</li><li><b>Second rule:</b> leap years are skipped every 100 years — as in 1700, 1800 and 1900.</li><li><b>Third rule:</b> skipping all century years would make the calendar lag slightly behind, so every 400 years a leap year is added back — as in 1600 and 2000.</li><li>Together these careful corrections keep the calendar closely matched with the seasons over long periods of time.</li></ul>"},
+{t:"Indian National Calendar",q:"Write an account of the Indian National Calendar and how it came into being.",
+a:"<ul><li>In <b>1952</b> the Government of India set up the <b>Calendar Reform Committee (CRC)</b> to examine all the calendars then followed in the country and to recommend an accurate and uniform calendar for the whole of India. Its chairperson was the astrophysicist <b>Meghnad Saha</b>.</li><li>The recommended <b>Unified National Calendar</b> was adopted with effect from <b>21 March 1956 CE</b>, that is, <b>1 Chaitra 1878 Saka</b>. It follows the general principles of the <b>Surya Siddhanta</b>.</li><li>It is used along with the Gregorian calendar for multiple official purposes, and the era it uses is the Shaka era.</li><li><b>Structure:</b> it is a <b>solar calendar</b> of 365 days. The year begins on <b>22 March</b>, the day after the spring equinox. Its months have either 30 or 31 days — in a regular year the second to sixth months have 31 days and the rest 30. The month names are taken from traditional Indian calendars.</li><li><b>Leap years</b> are matched to the Gregorian calendar by adding a day to <b>Chaitra</b>, the first month; in such years the new year begins on 21 March.</li></ul>"},
+{t:"Festivals",q:"Are Indian festivals related to astronomical phenomena? Explain with examples of lunar, luni-solar and solar sidereal festivals.",
+a:"<ul><li>Many Indian festivals are tied to the <b>phases of the Moon</b> and hence follow lunar or luni-solar calendars, so they fall on different Gregorian dates in successive years.</li><li><b>Examples:</b> Diwali on the new Moon of Kartika; Holi on the full Moon of Phalguna; Buddha Purnima on the full Moon of Vaisakha; Dussehra on the tenth day of Ashwina; Eid-ul-Fitr after sighting the crescent Moon at the end of Ramazan.</li><li><b>Luni-solar festivals</b> shift by typically <b>less than a month</b>, because the intercalary month added every few years corrects the difference between the lunar and solar year.</li><li><b>Purely lunar festivals</b> such as Eid-ul-Fitr have no such correction, so they can occur in different Gregorian months year after year, moving earlier by about 11 days each year.</li><li><b>Solar sidereal festivals</b> — Makar Sankranti, Pongal, Bihu, Vaisakhi, Poila Baisakh and Puthandu — fall on almost the same Gregorian date every year. They were once tied to a solstice or an equinox, but the small difference between the sidereal and tropical years, caused by the slow wobble of the Earth's axis, makes their dates drift: Makar Sankranti moves ahead by one day every <b>71 years</b>.</li></ul>"},
+{t:"Satellites",q:"Why do we launch artificial satellites? Describe their uses and India's missions, and the problem of space debris.",
+a:"<ul><li>The Moon is Earth's <b>natural satellite</b>. Human-made satellites sent by various countries also orbit the Earth and appear as tiny specks moving in the night sky. Most orbit about <b>800 km</b> above the surface and take roughly <b>100 minutes</b> for one orbit.</li><li><b>Uses:</b> communication, navigation, weather monitoring, disaster management and scientific research.</li><li><b>Indian missions (ISRO):</b> the <b>Cartosat</b> series captures high-quality images of the Earth to improve maps, plan cities and handle natural disasters; the mapping platform <b>Bhuvan</b> uses these images to show terrain, soil, land use and vegetation. <b>AstroSat</b> makes scientific observations of stars and other celestial objects. <b>Chandrayaan 1, 2 and 3</b> went to the Moon, <b>Aditya L1</b> studies the Sun and <b>Mangalyaan</b> went to Mars. ISRO also lets students build and launch small satellites such as <b>AzaadiSat, InspireSat-1 and Jugnu</b>.</li><li><b>Space debris:</b> after their useful life, many satellites and rocket parts become space junk. This crowds space and could collide with working satellites. Small debris burns up in the atmosphere, but larger pieces can crash on the ground, so countries are now working together to remove this dangerous debris.</li></ul>"},
+{t:"Eclipses",q:"Distinguish clearly between the phases of the Moon and eclipses.",
+a:"<ul><li><b>Cause of phases:</b> the relative change in orientation of the Sun, Moon and Earth as the Moon revolves around the Earth. We see different fractions of the Moon's illuminated portion, giving new Moon, crescent, half, gibbous and full Moon.</li><li><b>It is incorrect</b> to say that phases occur because the Earth's shadow falls on the Moon.</li><li><b>Cause of a lunar eclipse:</b> the Earth's shadow actually falling on the Moon. This can happen only on a <b>full Moon day</b>.</li><li><b>Cause of a solar eclipse:</b> the Moon coming between the Earth and the Sun, which can happen only on a <b>new Moon day</b>.</li><li><b>Frequency:</b> phases repeat every month without fail, but eclipses do not occur every month, because the Moon's orbit is slightly <b>tilted</b> with respect to the Earth's orbit around the Sun, so the three bodies rarely line up exactly.</li></ul>"},
+{t:"Case study",c:"Naira keeps a month-long Moon diary. On Day 1 she sees a full bright circle at sunrise in the western sky. By Day 8 the bright part is a half circle and the Moon is overhead at sunrise. By Day 15 she cannot find the Moon at sunrise at all. She then switches to watching at sunset, and by Day 22 she again sees a half circle, this time overhead at sunset. By Day 29 the Moon is a full bright circle again.",
+q:"Interpret her diary completely: name the phases and periods, explain the switch from sunrise to sunset viewing, and state what the whole cycle is used to measure.",
+a:"<ul><li><b>Day 1 — full Moon (Purnima).</b> The Moon is nearly opposite the Sun, so at sunrise it is almost setting in the West.</li><li><b>Days 1 to 15 — waning period (Krishna Paksha).</b> The bright portion shrinks. On Day 8 it is a half circle and the Moon stands overhead at sunrise; in between she would see gibbous and then crescent shapes, each day appearing closer to the Sun in the sky.</li><li><b>Day 15 — new Moon (Amavasya).</b> Only the non-illuminated half faces the Earth, so nothing is visible; the Moon also appears closest to the Sun on this day.</li><li><b>Why she switches to sunset:</b> after new Moon the Moon is waxing, and a waxing Moon is easiest to spot at sunset, while a waning Moon is easiest at sunrise.</li><li><b>Days 15 to 29 — waxing period (Shukla Paksha).</b> The bright part grows to a half circle by about Day 22, seen overhead at sunset, and to a full circle again by Day 29.</li><li><b>Use:</b> one complete cycle takes about <b>29.5 days</b>, and this natural periodic cycle is the basis of the <b>month</b> as a unit of time, and of lunar and luni-solar calendars.</li></ul>"},
+{t:"Case study",c:"A village panchayat wants to fix the dates of two events for the coming years: a harvest fair that must always fall at the start of the same season, and a temple festival that must always fall on a full Moon.",
+q:"Advise them on which calendars to use and why, and explain what adjustment keeps the two from drifting apart.",
+a:"<ul><li><b>For the harvest fair — a solar calendar.</b> Knowing the arrival of the seasons for agricultural purposes is exactly why solar calendars were created. A solar year of nearly 365¼ days keeps one full cycle of seasons, so the fair stays with its season. Leap years keep it accurate.</li><li><b>For the temple festival — the Moon's phases.</b> Since it must fall on a full Moon, it has to follow a lunar or luni-solar calendar, where the month is tied to the cycle of phases of about 29.5 days.</li><li><b>The problem:</b> 12 lunar months add up to only 354 days, falling short of the solar year by nearly 11 days. On a purely lunar calendar the festival would slide earlier each year and could land in a different Gregorian month altogether — as Eid-ul-Fitr does.</li><li><b>The adjustment:</b> a <b>luni-solar calendar</b> adds an intercalary month, <b>Adhika Maasa</b>, every 2–3 years, when the accumulated difference becomes close to a full month. This keeps the Moon-based festival within the same season, shifting by less than a month.</li><li>The panchayat can also rely on the <b>Rashtriya Panchang</b>, published annually by the Positional Astronomy Centre, which calculates the positions of the Sun and Moon and gives advance intimation of festival dates.</li></ul>"}
+];
+
+
+/* ================= REFERENCE BOOK QUESTIONS (asked first) ================= */
+const BOOK_MCQ = [
+{b:1,t:"Satellites",q:"Which of the following is not a planet?",o:["Mercury","Saturn","Mars","Moon"],a:3,e:"The Moon is not a planet. It is the Earth's natural satellite and revolves around the Earth."},
+{b:1,t:"Why phases happen",q:"Phases of the Moon occur because:",o:["we can see only that part of the Moon which reflects light towards us","our distance from the Moon keeps changing","the shadow of the Earth covers only a part of the Moon's surface","the thickness of the Moon's atmosphere is not constant"],a:0,e:"We can see only the illuminated portion of the Moon that faces the Earth. The Earth's shadow on the Moon causes a lunar eclipse, not the phases."},
+{b:1,t:"Phases of the Moon",q:"When more than half portion of the Moon is seen, it is called:",o:["full Moon","crescent Moon","gibbous Moon","new Moon"],a:2,e:"More than half of the illuminated portion visible is the gibbous phase; less than half is the crescent phase."},
+{b:1,t:"Units of time",q:"The time Earth takes to revolve around the Sun:",o:["365 and a quarter days","29.5 days","24 hours","354 days"],a:0,e:"Nearly 365 and a quarter days. 29.5 days is the Moon's phase cycle, 24 hours is a mean solar day and 354 days is a lunar year."},
+{b:1,t:"Lunar calendars",q:"This calendar is based on the lunar calendar:",o:["Hindu calendar","Islamic calendar","Saka calendar","Aztec calendar"],a:1,e:"The Islamic calendar is purely lunar. The Hindu calendar is luni-solar and the Saka (Indian National) calendar is solar."},
+{b:1,t:"Phases of the Moon",q:"The waxing period of the Moon is called:",o:["uttarayan","purnima","krishna paksha","shukla paksha"],a:3,e:"Waxing = Shukla Paksha; waning = Krishna Paksha. Purnima is the full Moon day and Uttarayan is the Sun's northward movement."},
+{b:1,t:"Satellites",q:"The agency responsible for the development of space science programmes in India is:",o:["INSAT","ORS","IRS","ISRO"],a:3,e:"ISRO — the Indian Space Research Organisation. INSAT and IRS are names of Indian satellites, not agencies."},
+{b:1,t:"Satellites",q:"Which among the following satellites is used for navigation purpose?",o:["EDUSAT","Rohini","GLONASS","Aryabhata"],a:2,e:"GLONASS is a navigation satellite system. EDUSAT is for education, while Rohini and Aryabhata were early Indian satellites."},
+{b:1,t:"True or false",q:"True or false: We can only see that part of the Moon which reflects sunlight towards us.",o:["True","False"],a:0,e:"True. The Moon has no light of its own; we see only the portion that reflects sunlight towards the Earth."},
+{b:1,t:"True or false",q:"True or false: The shadow of Earth blocks sunlight from reaching the Moon, causing phases.",o:["True","False"],a:1,e:"False. That is the common wrong explanation. The Earth's shadow on the Moon causes a lunar eclipse. Phases are caused by the changing relative positions of the Sun, Moon and Earth."},
+{b:1,t:"True or false",q:"True or false: Calendars are based on various astronomical cycles which repeat in a predictable manner.",o:["True","False"],a:0,e:"True. The day, the month and the year all come from regularly repeating natural cycles in the sky."},
+{b:1,t:"True or false",q:"True or false: The Moon can only be seen at night.",o:["True","False"],a:1,e:"False. Since moonrise shifts about 50 minutes later each day, it sometimes rises in the afternoon and the Moon is seen in daylight — as Meera saw it on Makar Sankranti."},
+{b:1,t:"True or false",q:"True or false: A lunar month consists of 35 days.",o:["True","False"],a:1,e:"False. A lunar month is about 29.5 days — one complete cycle of the Moon's phases."}
+];
+
+const BOOK_SHORT = [
+{b:1,t:"Name the following",q:"Name the following: the changing shapes of the Moon.",a:"The <b>phases of the Moon</b> — the changing shapes of the bright portion of the Moon from one day to another as seen from the Earth."},
+{b:1,t:"Name the following",q:"Name the following: the waxing and the waning periods of the Moon.",a:"The waxing period is called <b>Shukla Paksha</b> and the waning period is called <b>Krishna Paksha</b>."},
+{b:1,t:"Name the following",q:"Name the following: the average time taken by the Sun to move from the highest point in the sky in one day to the highest point the next day.",a:"The <b>mean solar day</b>, which is 24 hours long."},
+{b:1,t:"Name the following",q:"Name the following: the calendar followed by the Indian Government to make any announcements.",a:"The <b>Indian National Calendar</b> (the Saka calendar), which is used along with the Gregorian calendar for official purposes."},
+{b:1,t:"Name the following",q:"Name the following: one natural and one artificial satellite of the Earth.",a:"Natural satellite — the <b>Moon</b>. Artificial satellite — <b>Aryabhata</b> (INSAT, IRS, Rohini, Kalpana-1 or EDUSAT are also correct)."},
+{b:1,t:"Name the following",q:"Name the following: the agency responsible for the development of space science programmes in India.",a:"The <b>Indian Space Research Organisation (ISRO)</b>."},
+{b:1,t:"Name the following",q:"Name the following: the first artificial satellite launched by India.",a:"<b>Aryabhata</b>."},
+{b:1,t:"Name the following",q:"Write the full name of (i) INSAT and (ii) IRS.",a:"(i) INSAT — <b>Indian National SATellite</b>.<br>(ii) IRS — <b>Indian Remote-sensing Satellite</b>.<br>(EDUSAT stands for EDUcation SATellite.)"},
+{b:1,t:"Fill in the blanks",q:"Fill in the blank: The ______ reflects the sunlight falling on it.",a:"The <b>Moon</b> reflects the sunlight falling on it. It has no light of its own."},
+{b:1,t:"Fill in the blanks",q:"Fill in the blank: The curve like portion of the Moon is called ______.",a:"The <b>crescent</b> — the phase in which less than half of the illuminated portion of the Moon is seen."},
+{b:1,t:"Fill in the blanks",q:"Fill in the blank: The Moon moves eastward by ______ degrees each day.",a:"About <b>13 degrees</b> each day. This eastward shift is why the Moon rises about 50 minutes later every day."},
+{b:1,t:"Fill in the blanks",q:"Fill in the blank: An average solar day is about ______ long.",a:"About <b>24 hours</b> — this is the mean solar day."},
+{b:1,t:"Fill in the blanks",q:"Fill in the blank: A ______ calendar is based upon the monthly cycles of the Moon's phases.",a:"A <b>lunar</b> calendar. Its month is nearly 29.5 days and its year of 12 lunar months is 354 days."},
+{b:1,t:"Fill in the blanks",q:"Fill in the blank: If a year is divisible by four, it is a ______.",a:"A <b>leap year</b>. An extra day is added, so February has 29 days."},
+{b:1,t:"Fill in the blanks",q:"Fill in the blank: The Hindu calendar is a type of ______ calendar.",a:"A <b>luni-solar</b> calendar. It counts months by the Moon's phases but adds an intercalary month (Adhika Maasa) every 2–3 years to stay in step with the seasons."},
+{b:1,t:"Satellites",q:"What is a satellite? Name the natural satellite of the Earth.",a:"A satellite is a body that revolves around a planet. The <b>Moon</b> is the natural satellite of the Earth."},
+{b:1,t:"Why phases happen",q:"The Moon does not have light of its own. How can we see the Moon?",a:"The Moon shines because it <b>reflects the sunlight</b> falling on it. The half facing the Sun is illuminated, and we see whatever part of that illuminated half faces the Earth."},
+{b:1,t:"Satellites",q:"What is an artificial satellite? Name any two artificial satellites launched by our country.",a:"An artificial satellite is a human-made object launched from the Earth to orbit it, used for communication, navigation, weather monitoring, disaster management and scientific research. Two Indian examples: <b>INSAT</b> and <b>IRS</b> (Aryabhata, Rohini, Kalpana-1, EDUSAT, Cartosat and AstroSat are also correct)."},
+{b:1,t:"Locating the Moon",q:"Ravi said, 'I saw a crescent Moon, and it was rising in the East, when the Sun was setting.' Kaushalya said, 'Once I saw the gibbous Moon during the afternoon in the East.' Who out of the two is telling the truth?",a:"<b>Kaushalya</b> is telling the truth.<ul><li>A Moon that rises in the East exactly when the Sun sets in the West must be nearly opposite the Sun — that is a <b>full Moon</b>, not a crescent. So Ravi cannot be right.</li><li>A waxing gibbous Moon rises in the <b>afternoon</b> in the East, because moonrise gets about 50 minutes later each day. It can therefore be seen in the eastern sky in daylight, exactly as Kaushalya describes.</li></ul>"},
+{b:1,t:"Units of time",q:"On which periodic phenomenon are the following measures of time based: (a) day (b) month (c) year?",a:"<ul><li><b>(a) Day</b> — the rotation of the Earth about its own axis, seen as the Sun returning to its highest position in the sky.</li><li><b>(b) Month</b> — the cycle of the phases of the Moon as it revolves around the Earth, about 29.5 days.</li><li><b>(c) Year</b> — the revolution of the Earth around the Sun, nearly 365¼ days, giving one complete cycle of seasons.</li></ul>"},
+{b:1,t:"Locating the Moon",q:"Why does the moonrise or moonset time change every day?",a:"The Earth completes one rotation in 24 hours, but in that time the Moon has moved ahead in its orbit by about 13 degrees. The Earth must therefore rotate a little more for the Moon to appear at the same place in the sky. So moonrise and moonset happen about <b>50 minutes later each day</b>."},
+{b:1,t:"Locating the Moon",q:"Malini saw the Moon overhead in the sky at sunset. (a) Describe the phase of the Moon that Malini saw, and how you would draw it. (b) Is the Moon in the waxing or the waning phase?",a:"<ul><li><b>(a)</b> She saw a <b>half Moon</b> — exactly half of the illuminated portion visible. Draw a circle and shade one half of it dark, leaving the other half bright, with a straight line down the middle.</li><li><b>(b)</b> It is in the <b>waxing</b> phase (Shukla Paksha). A waning half Moon stands overhead at <b>sunrise</b>, so a half Moon overhead at <b>sunset</b> must be waxing.</li></ul>"},
+{b:1,t:"Why phases happen",c:"Riya read in her science book that the Moon does not have its own light; it reflects the sunlight. One night, she noticed that the Moon appeared very bright and round (full Moon), but two weeks later, only a thin curved part of the Moon was visible (crescent Moon).",q:"Why does the Moon appear in different shapes on different nights even though its size never changes?",a:"<ul><li>The Moon's size and shape never change. Only the <b>part of it that we can see lit up</b> changes.</li><li>The half of the Moon facing the Sun is always illuminated; the other half is dark. As the Moon revolves around the Earth, the illuminated half is not always the half turned towards us.</li><li>So on some days the whole lit half faces us (full Moon), on some days only a sliver of it does (crescent), and on new Moon day none of it does.</li><li>Two weeks after a full Moon the Moon has travelled far enough in its orbit for only a thin crescent of the lit portion to be seen — this is the waning period.</li></ul>"},
+{b:1,t:"Why phases happen",c:"Riya read in her science book that the Moon does not have its own light; it reflects the sunlight.",q:"If the Moon had its own source of light like the Sun, how would the night sky look different?",a:"<ul><li>The Moon would <b>always appear as a full bright circle</b>, because its whole surface would glow instead of only the half lit by the Sun. There would be no phases at all.</li><li>There would be no new Moon night — every night would be bright, so faint stars would be much harder to see.</li><li>Lunar eclipses would not darken it in the same way, and calendars based on the Moon's phases could not exist, since there would be no changing shapes to count.</li></ul>"},
+{b:1,t:"Lunar calendars",c:"The lunar calendar is based on the Moon's phases (about 29.5 days per cycle), while the solar calendar is based on Earth's revolution around the Sun (365 days).",q:"If a year in the lunar calendar has 12 months, how many days does it approximately have?",a:"12 × 29.5 = <b>354 days</b>. This is about <b>11 days shorter</b> than the solar year of 365 days."},
+{b:1,t:"Lunar calendars",c:"A lunar year of 12 months is about 354 days, while the solar year is about 365 days.",q:"How does this difference affect festivals celebrated using the lunar calendar?",a:"<ul><li>Each year the festival falls about <b>11 days earlier</b> in the Gregorian calendar.</li><li>Over the years it drifts right through the seasons and can occur in a completely different Gregorian month — as happens with <b>Eid-ul-Fitr</b>.</li><li>Luni-solar calendars avoid this by adding an extra month, <b>Adhika Maasa</b>, every 2–3 years, so festivals like Diwali shift by less than a month and stay in the same season.</li></ul>"}
+];
+
+const BOOK_LONG = [
+{b:1,t:"Phases of the Moon",q:"(a) What is the difference between a full Moon and a new Moon? After how many days does a full Moon change into a new Moon? (b) What is meant by the phases of the Moon? What causes the phases of the Moon?",
+a:"<ul><li><b>(a) Full Moon vs new Moon.</b> On a <b>full Moon</b> day (Purnima) the entire illuminated portion of the Moon faces the Earth, so the Moon appears as a full bright circle, and it lies nearly opposite the Sun in the sky. On a <b>new Moon</b> day (Amavasya) only the non-illuminated portion faces the Earth, so the Moon is not visible at all, and it appears closest to the Sun in the sky.</li><li>A full Moon changes into a new Moon in about <b>15 days</b> — that is, in about a fortnight, which is the waning period or Krishna Paksha. The complete cycle back to full Moon takes about 29.5 days.</li><li><b>(b) Phases of the Moon.</b> The changing shapes of the bright portion of the Moon from one day to another, as seen from the Earth, are called the phases of the Moon — new Moon, crescent, half, gibbous and full Moon.</li><li><b>Cause.</b> The Moon has no light of its own; the half facing the Sun is illuminated. As the Moon revolves around the Earth, the fraction of that illuminated half which faces us keeps changing, so we see different shapes. The phases are <b>not</b> caused by the Earth's shadow — that causes a lunar eclipse.</li></ul>"},
+{b:1,t:"Calendars",q:"Amol was born on 6th of May on a full Moon day. Does his birthday fall on the full Moon day every year? Explain your answer.",
+a:"<ul><li><b>No, it does not.</b></li><li>His birthday, 6 May, is fixed by the <b>Gregorian calendar</b>, which is a solar calendar of about 365 days.</li><li>Full Moons are governed by the <b>Moon's cycle of phases</b>, about 29.5 days, so 12 lunar months add up to only 354 days.</li><li>Because the lunar year is about <b>11 days shorter</b> than the solar year, the full Moon date slips about 11 days earlier in the Gregorian calendar each year.</li><li>So on his next birthday the Moon will be in a different phase. The two cycles only line up again after a long gap of many years, so a full Moon on 6 May is a rare coincidence.</li></ul>"},
+{b:1,t:"Calendars",q:"Suppose a festival in India is celebrated according to the lunar calendar. Explain why the date of this festival changes every year in the solar (Gregorian) calendar, but may remain constant or nearly constant in the Indian calendar system.",
+a:"<ul><li><b>Why it shifts in the Gregorian calendar.</b> The festival is fixed by the Moon — a particular tithi in a particular lunar month. Twelve lunar months make only <b>354 days</b>, while the Gregorian year is about <b>365 days</b>. The festival therefore falls about <b>11 days earlier</b> each Gregorian year, and over several years it drifts into a different Gregorian month, as Eid-ul-Fitr does.</li><li><b>Why it stays put in the Indian calendar system.</b> Indian calendars are mostly <b>luni-solar</b>. They count months by the Moon but correct the 11-day shortfall by inserting an extra month, <b>Adhika Maasa</b>, every 2–3 years. So the festival keeps returning to the same lunar month and the same season — Diwali always on the new Moon of Kartika, Holi always on the full Moon of Phalguna — and its Gregorian date shifts by less than a month.</li><li><b>The Indian National Calendar</b> itself is a <b>solar</b> calendar of 365 days beginning on 22 March, matched to the Gregorian calendar by adding a leap day to Chaitra. So festivals fixed by the Sun rather than the Moon — Makar Sankranti, Pongal, Vaisakhi — fall on almost the same date in it every year.</li></ul>"}
+];
+
+/* ============================ APP ============================ */
+const PRAISE = ["Perfect, Naira!","Spot on!","Excellent!","That is exactly right!","Brilliant — well reasoned!","Superb!","You have got this cold!","Textbook answer!","Beautifully done!","Right on target!"];
+const NUDGE = ["Not quite — here is the correct answer.","Close, but let us fix this one.","Almost. Read this carefully.","That one slipped. Here is why.","Not this time — let us understand it properly."];
+
+const app = document.getElementById("app");
+const hsub = document.getElementById("hsub");
+let S = null; // session state
+
+/* --- moon dial --- */
+function moonPath(p, r){
+  if(p <= 0.001) return "";
+  if(p >= 0.999) p = 0.999;
+  const mirror = p > 0.5;
+  const q = mirror ? 1 - p : p;              // 0 .. 0.5
+  const t = r * Math.cos(2 * Math.PI * q);   // signed terminator half-width
+  const rx = Math.abs(t);
+  const inner = t > 0 ? 0 : 1;
+  const d = "M 0 " + (-r) + " A " + r + " " + r + " 0 0 1 0 " + r +
+            " A " + rx + " " + r + " 0 0 " + inner + " 0 " + (-r) + " Z";
+  return mirror ? {d:d, flip:true} : {d:d, flip:false};
+}
+function setMoon(frac){
+  const el = document.getElementById("moonlit");
+  const res = moonPath(Math.max(0, Math.min(1, frac * 0.5 + 0.0)), 26); // 0..0.5 = new..full
+  if(!res){ el.setAttribute("d",""); return; }
+  el.setAttribute("d", res.d);
+  el.setAttribute("transform", res.flip ? "scale(-1,1)" : "");
+}
+setMoon(0);
+
+function shuffle(a){ const b = a.slice(); for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+
+/* --- home --- */
+function counts(b){
+  const g = [0, 0, 0, 0, 0];
+  b.forEach(function(q){ g[level(q)]++; });
+  const parts = [];
+  [0, 1, 2, 3, 4].forEach(function(i){ if(g[i]) parts.push(g[i] + " " + LEVELNAME[i].toLowerCase()); });
+  return b.length + " questions · " + parts.join(", ");
+}
+function home(){
+  S = null; setMoon(0);
+  hsub.textContent = "Easy to hard, in order — the moon fills as you go";
+  app.innerHTML =
+  '<section class="hero">' +
+    '<div class="hero-top">' +
+      '<h2>Hello Naira. Pick how you want to practise today.</h2>' +
+      '<p>Everything here comes straight from Chapter 11 of your Curiosity textbook. Every set opens with the questions from your reference book, then continues with extra practice that builds from easy recall to case studies.</p>' +
+    '</div>' +
+    '<div class="hero-body">' +
+      '<button class="mode" onclick="start(\'mcq\')">' +
+        '<p class="m-title">Multiple choice</p>' +
+        '<p class="m-desc">Four options, instant feedback and the reason behind every answer. Best for building speed and catching small slips.</p>' +
+        '<span class="m-count">' + counts(BOOK_MCQ.concat(MCQ)) + '</span></button>' +
+      '<button class="mode" onclick="start(\'short\')">' +
+        '<p class="m-title">Short answer</p>' +
+        '<p class="m-desc">Write your answer, then compare it with the model answer and mark yourself honestly. This is how the exam will ask it.</p>' +
+        '<span class="m-count">' + counts(BOOK_SHORT.concat(SHORT)) + '</span></button>' +
+      '<button class="mode" onclick="start(\'long\')">' +
+        '<p class="m-title">Long answer</p>' +
+        '<p class="m-desc">Full explanations with diagrams described in words. Answer in points, then check whether you covered every point.</p>' +
+        '<span class="m-count">' + counts(BOOK_LONG.concat(LONG)) + '</span></button>' +
+    '</div>' +
+  '</section>';
+}
+
+function level(q){
+  if(q.b) return 0;                                   // reference-book questions come first
+  if(q.c) return 4;                                   // case studies come last
+  const t = q.q.trim();
+  if(/^(Why|Explain|Describe|Compare|Distinguish|Correct|Advise|Interpret|Are |Does |How did|How can|How is|How are|Write an account)/.test(t)) return 3;
+  if(/\bwhy\b|because|drawback|main problem|main reason|purpose|difference between|must be true|CORRECT|incorrect/.test(t)) return 3;
+  const L = q.o ? Math.max.apply(null, q.o.map(function(o){ return o.length; })) : 0;
+  if(L > 34 || /\bNOT\b|^(State|Give|List|Match|Name the lunar)/.test(t)) return 2;
+  return 1;
+}
+function ease(q){ return (q.o ? q.o[q.a].length : 60) + 0.25 * q.q.length; }
+const LEVELNAME = {0:"Textbook", 1:"Recall", 2:"Detail", 3:"Reasoning", 4:"Case study"};
+const STEPUP = {
+  1:"That is the whole textbook exercise done. Now the full practice bank, starting easy and building up.",
+  2:"Getting longer now. The options are full statements — read <em>all four</em> before you choose.",
+  3:"Level up. These ask you to explain <em>why</em>, not just what. Give a reason in every answer from here.",
+  4:"Final stretch: case studies. Read the situation twice, then answer. This is how the hardest exam questions are set."
+};
+function prep(q){
+  if(!q.o) return q;
+  const idx = shuffle(q.o.map(function(_, i){ return i; }));
+  return Object.assign({}, q, {o: idx.map(function(i){ return q.o[i]; }), a: idx.indexOf(q.a)});
+}
+function bankFor(mode){ return mode === "mcq" ? MCQ : mode === "short" ? SHORT : LONG; }
+function bookFor(mode){ return mode === "mcq" ? BOOK_MCQ : mode === "short" ? BOOK_SHORT : BOOK_LONG; }
+function ladder(mode){
+  const own = bankFor(mode).slice().sort(function(a, b){ return (level(a) - level(b)) || (ease(a) - ease(b)); });
+  return bookFor(mode).concat(own).map(prep);
+}
+function start(mode){
+  S = {mode:mode, list:ladder(mode), i:0, right:0, done:0, streak:0, best:0, wrong:[], topics:{}, res:[], txt:[]};
+  render();
+}
+function restartWith(list){
+  S = {mode:S.mode, list:list, i:0, right:0, done:0, streak:0, best:0, wrong:[], topics:{}, res:[], txt:[]};
+  render();
+}
+
+function progressBar(){
+  const pct = S.list.length ? (S.done / S.list.length) * 100 : 0;
+  return '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="foot"><span>' + S.done + ' of ' + S.list.length + ' answered</span>' +
+    '<span>Correct ' + S.right + ' · Streak ' + S.streak + '</span></div>' +
+    '<div class="foot"><button class="exit" onclick="home()">Leave and choose another set</button>' +
+    '<span>' + (S.best ? "Best streak " + S.best : "") + '</span></div>';
+}
+function head(q){
+  const lv = level(q);
+  const step = (S.i > 0 && level(S.list[S.i - 1]) !== lv && STEPUP[lv]) ?
+    '<div class="stepup">' + STEPUP[lv] + '</div>' : '';
+  return step +
+    '<div class="meta"><span class="tag' + (q.c ? " case" : "") + '">' + esc(q.t) + '</span>' +
+    '<span class="count">' + LEVELNAME[lv] + ' · Q' + (S.i + 1) + ' / ' + S.list.length + '</span></div>' +
+    (q.c ? '<div class="scene"><b>Read this first.</b> ' + esc(q.c) + '</div>' : '');
+}
+
+function saveText(){
+  const t = document.getElementById("ans");
+  if(t) S.txt[S.i] = t.value;
+}
+function backLabel(){
+  return S.i === 0 ? "Back to the sets" : "Question " + S.i;
+}
+function backBtn(){
+  return '<button class="back" onclick="goBack()"><span class="arrow">&#8592;</span>' + backLabel() + '</button>';
+}
+function goBack(){
+  saveText();
+  if(S.i === 0){ home(); return; }
+  S.i--; render();
+}
+function navRow(){
+  const last = S.i === S.list.length - 1;
+  return '<div class="row"><button class="btn primary wide" onclick="next()">' +
+    (last ? "See my results" : "Next question") + '</button></div>';
+}
+function fbHTML(r){
+  return '<div class="fb ' + (r.ok ? "good" : "bad") + '"><p class="fb-head">' + r.head + '</p><p>' + r.body + '</p></div>';
+}
+function render(){
+  if(S.i >= S.list.length){ return results(); }
+  setMoon(S.done / S.list.length);
+  hsub.textContent = S.mode === "mcq" ? "Multiple choice" : S.mode === "short" ? "Short answer" : "Long answer";
+  const q = S.list[S.i], r = S.res[S.i];
+  if(S.mode === "mcq"){
+    let opts = "";
+    q.o.forEach(function(o, k){
+      let cls = "opt";
+      if(r){ if(k === q.a) cls += " right"; else if(k === r.chosen) cls += " wrong"; }
+      opts += '<button class="' + cls + '" id="o' + k + '"' + (r ? " disabled" : "") +
+        ' onclick="answer(' + k + ')"><span class="k">' + "ABCD"[k] + '</span><span>' + esc(o) + '</span></button>';
+    });
+    app.innerHTML = '<section class="card">' + backBtn() + head(q) +
+      '<p class="qtext">' + esc(q.q) + '</p><div class="opts">' + opts + '</div>' +
+      '<div id="fb">' + (r ? fbHTML(r) + navRow() : "") + '</div></section>' + progressBar();
+  } else {
+    app.innerHTML = '<section class="card">' + backBtn() + head(q) +
+      '<p class="qtext">' + esc(q.q) + '</p>' +
+      '<textarea class="answerbox" id="ans" placeholder="Write your answer here, then check it against the model answer.">' +
+      esc(S.txt[S.i] || "") + '</textarea>' +
+      (r ? '' : '<div class="row"><button class="btn primary wide" onclick="reveal()">Show the model answer</button></div>') +
+      '<div id="fb">' + (r ? '<div class="model"><h4>Model answer</h4><div class="body">' + q.a + '</div></div>' +
+        fbHTML(r) + navRow() : "") + '</div></section>' + progressBar();
+    if(!r){ const t = document.getElementById("ans"); if(t) t.focus(); }
+  }
+}
+function tally(topic, ok){
+  if(!S.topics[topic]) S.topics[topic] = {r:0, n:0};
+  S.topics[topic].n++; if(ok) S.topics[topic].r++;
+}
+function record(q, ok, headTxt, bodyTxt, chosen){
+  S.done++; tally(q.t, ok);
+  if(ok){ S.right++; S.streak++; if(S.streak > S.best) S.best = S.streak; }
+  else { S.streak = 0; S.wrong.push(q); }
+  S.res[S.i] = {ok:ok, head:headTxt, body:bodyTxt, chosen:(chosen === undefined ? null : chosen)};
+}
+function answer(k){
+  if(S.res[S.i]) return;
+  const q = S.list[S.i];
+  const ok = k === q.a;
+  const headTxt = ok ? pick(PRAISE) + (S.streak + 1 >= 3 ? " That is " + (S.streak + 1) + " in a row." : "") : pick(NUDGE);
+  const bodyTxt = (ok ? "" : "<b>Correct answer: " + "ABCD"[q.a] + ". " + esc(q.o[q.a]) + "</b><br>") + esc(q.e);
+  record(q, ok, headTxt, bodyTxt, k);
+  render();
+  const fb = document.getElementById("fb");
+  if(fb) fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function reveal(){
+  saveText();
+  const q = S.list[S.i];
+  const fb = document.getElementById("fb");
+  fb.innerHTML = '<div class="model"><h4>Model answer</h4><div class="body">' + q.a + '</div></div>' +
+    '<div class="row"><button class="btn ok wide" onclick="mark(true)">I covered this</button>' +
+    '<button class="btn no wide" onclick="mark(false)">I missed points</button></div>';
+  fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function mark(ok){
+  if(S.res[S.i]) return;
+  saveText();
+  const q = S.list[S.i];
+  const headTxt = ok ? pick(PRAISE) + (S.streak + 1 >= 3 ? " " + (S.streak + 1) + " strong answers in a row." : "") :
+    "Marked for revision — you will get this question again at the end.";
+  const bodyTxt = ok ? "Keep writing in points like this in the exam." :
+    "Read the model answer once more and note the points you left out.";
+  record(q, ok, headTxt, bodyTxt);
+  render();
+  const fb = document.getElementById("fb");
+  if(fb) fb.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function next(){ saveText(); S.i++; render(); }
+
+function results(){
+  setMoon(1);
+  const pct = Math.round((S.right / S.list.length) * 100);
+  let verdict;
+  if(pct === 100) verdict = "Full marks. You have mastered this set, Naira.";
+  else if(pct >= 85) verdict = "Excellent command of the chapter. Just polish the few below.";
+  else if(pct >= 65) verdict = "Solid work. Revise the weaker topics and run the set again.";
+  else verdict = "Good effort. Read the chapter sections below once, then try again — it climbs fast.";
+  let rows = "";
+  Object.keys(S.topics).sort().forEach(function(t){
+    const o = S.topics[t]; const p = Math.round((o.r / o.n) * 100);
+    rows += '<div class="trow"><em>' + esc(t) + '</em><b class="' + (p >= 70 ? "hi" : "lo") + '">' + o.r + '/' + o.n + '</b></div>';
+  });
+  app.innerHTML = '<section class="card">' +
+    '<p class="eyebrow" style="color:#7E2233">Set complete</p>' +
+    '<p class="score">' + pct + '%<span> · ' + S.right + ' of ' + S.list.length + '</span></p>' +
+    '<p style="font-size:15px;line-height:1.55;margin:10px 0 0;color:#3B4058">' + verdict + ' Longest streak: ' + S.best + '.</p>' +
+    '<div class="topics">' + rows + '</div>' +
+    '<div class="row">' +
+      (S.wrong.length ? '<button class="btn primary wide" onclick="redo()">Practise the ' + S.wrong.length + ' you missed</button>' : '') +
+      '<button class="btn ghost wide" onclick="start(\'' + S.mode + '\')">Start this set again</button>' +
+      '<button class="btn ghost wide" onclick="home()">Choose another set</button>' +
+      '<button class="btn ghost wide" onclick="goBack()">&#8592; Back to the last question</button>' +
+    '</div></section>';
+}
+function redo(){ restartWith(S.wrong.slice()); }
+
+home();
+</script>
+</body>
+</html>
